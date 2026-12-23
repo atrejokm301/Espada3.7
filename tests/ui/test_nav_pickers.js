@@ -494,7 +494,7 @@ scenario("Books drop down under the Libro pill, chapters under the Capítulo bar
   clickEl($id("btn-book-pick"));
   assert(books.classList.contains("anchored"), "books: a dropdown");
   assert($id("overlay").classList.contains("clear"), "clear overlay: nothing dims");
-  eq([books.style.left, books.style.top, books.style.maxHeight], ["22px", "174px", "714px"], "right under the Libro pill, as tall as the room below");
+  eq([books.style.left, books.style.top, books.style.maxHeight], ["22px", "174px", "716px"], "right under the Libro pill, as tall as the room below");
   clickEl($id("overlay"));
   assert(!panelOpen(), "a click outside closes it");
   clickEl($id("btn-chapter-pick"));

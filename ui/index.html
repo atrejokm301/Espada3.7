@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <!-- Cache-bust: bump BUILD_ID whenever UI must force-reload in WKWebView -->
-  <link rel="stylesheet" href="styles.v7.css?v=nav-tiles3" />
+  <link rel="stylesheet" href="styles.v7.css?v=visual1" />
 </head>
 <body data-theme="true-dark">
   <div id="app">
@@ -19,9 +19,8 @@
          The empty title area left and right stays the window drag region. -->
     <header class="titlebar glass" data-tauri-drag-region>
       <div class="titlebar-left" data-tauri-drag-region>
-        <span class="app-mark" aria-hidden="true" data-tauri-drag-region>▴</span>
         <span class="app-title" data-tauri-drag-region>Espada3.7</span>
-        <span class="app-sub" id="build-stamp" data-tauri-drag-region title="Release · arrastre la barra de título">· Asignación del Cielo</span>
+        <span class="app-sub" data-tauri-drag-region>Asignación del Cielo</span>
       </div>
 
       <!-- Main workspace tabs (synced, not floating e-Sword windows); .ws-thumb slides under the active one -->
@@ -42,13 +41,15 @@
           <span id="ws-ctx-strongs" class="ws-ctx-strongs"></span>
         </div>
         <div class="titlebar-actions" data-no-drag>
-          <button type="button" id="btn-theme" class="icon-btn" data-no-drag title="Apariencia · Temas">🎨</button>
-          <button type="button" id="btn-settings" class="icon-btn" data-no-drag title="Ajustes">⚙</button>
+          <button type="button" id="btn-theme" class="icon-btn" data-no-drag title="Apariencia: letra, vista de lectura y tema" aria-label="Apariencia" aria-haspopup="dialog">
+            <svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.9-.9 1.9-1.9 0-1.4-1.1-1.6-1.1-2.8 0-1 .8-1.7 1.8-1.7h2A4.4 4.4 0 0 0 21 10.2C20.6 6.1 16.7 3 12 3z"/><g fill="currentColor" stroke="none"><circle cx="7.7" cy="12.3" r="1.25"/><circle cx="9.3" cy="8.1" r="1.25"/><circle cx="13.6" cy="6.9" r="1.25"/><circle cx="17" cy="9.7" r="1.25"/></g></svg>
+          </button>
+          <button type="button" id="btn-settings" class="icon-btn" data-no-drag title="Ajustes" aria-label="Ajustes" aria-haspopup="dialog">
+            <svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10.13 4.94L10.57 2.51L13.43 2.51L13.87 4.94A7.3 7.3 0 0 1 15.67 5.69L17.70 4.28L19.72 6.30L18.31 8.33A7.3 7.3 0 0 1 19.06 10.13L21.49 10.57L21.49 13.43L19.06 13.87A7.3 7.3 0 0 1 18.31 15.67L19.72 17.70L17.70 19.72L15.67 18.31A7.3 7.3 0 0 1 13.87 19.06L13.43 21.49L10.57 21.49L10.13 19.06A7.3 7.3 0 0 1 8.33 18.31L6.30 19.72L4.28 17.70L5.69 15.67A7.3 7.3 0 0 1 4.94 13.87L2.51 13.43L2.51 10.57L4.94 10.13A7.3 7.3 0 0 1 5.69 8.33L4.28 6.30L6.30 4.28L8.33 5.69A7.3 7.3 0 0 1 10.13 4.94Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+          </button>
         </div>
       </div>
     </header>
-
-    <!-- Themes live only in the 🎨 picker panel (#panel-theme), not a chrome strip -->
 
     <div class="main-layout">
       <!-- Left: navigation -->
@@ -94,8 +95,8 @@
         </div>
 
         <div class="mode-toggle" role="group" aria-label="Modo de lectura" data-mode="lectura">
-          <button type="button" class="mode-btn active" data-mode="lectura">Lectura</button>
-          <button type="button" class="mode-btn" data-mode="paralela">Paralela</button>
+          <button type="button" class="mode-btn active" data-mode="lectura" aria-pressed="true">Lectura</button>
+          <button type="button" class="mode-btn" data-mode="paralela" aria-pressed="false">Paralela</button>
         </div>
 
         <div id="parallel-controls" class="parallel-controls hidden">
@@ -117,54 +118,41 @@
           </div>
         </div>
 
-        <button type="button" id="btn-history" class="glass-btn full btn-with-icon">
+        <button type="button" id="btn-history" class="glass-btn btn-with-icon" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-          <span>Historial · Recientes</span>
+          <span>Historial</span>
         </button>
 
-        <div class="nav-block" style="margin-top:8px">
-          <label class="field-label">Notas del capítulo</label>
+        <div class="nav-block notes-block">
+          <label class="field-label" for="notes-side">Notas del capítulo</label>
           <textarea id="notes-side" class="notes-area side-notes" placeholder="Notas personales…"></textarea>
-        </div>
-
-        <div class="sidebar-footer">
-          <div id="location-label" class="location-label">—</div>
         </div>
       </aside>
 
       <!-- Center: single tabbed workspace (no extra floating windows) -->
       <main class="reader-pane glass">
         <div class="reader-toolbar">
-          <div class="header-nav-cluster">
-            <button type="button" id="btn-prev-passage" class="nav-arrow-btn icon-btn" title="Capítulo anterior (‹)">‹</button>
-            <button type="button" id="btn-location-chip" class="location-chip-btn" title="Abrir selector de libro y versículo">
+          <div class="toolbar-side">
+            <button type="button" id="btn-last-visited" class="icon-btn" title="Volver al pasaje anterior" aria-label="Volver al pasaje anterior">
+              <svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/></svg>
+            </button>
+          </div>
+          <!-- One bar in three parts, as on the iPhone: ‹ | Gálatas 5:1 | › -->
+          <div class="passage-bar" role="group" aria-label="Pasaje">
+            <button type="button" id="btn-prev-passage" class="pb-step" title="Capítulo anterior" aria-label="Capítulo anterior">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" id="btn-location-chip" class="pb-main" title="Elegir versículo" aria-haspopup="dialog">
               <h1 id="chapter-heading" class="chapter-heading">Cargando…</h1>
             </button>
-            <button type="button" id="btn-last-visited" class="book-history-btn icon-btn" title="Último versículo visitado (Volver al pasaje anterior)">
-              <svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                <path d="M9 10l-3 3 3 3"/>
-              </svg>
+            <button type="button" id="btn-next-passage" class="pb-step" title="Capítulo siguiente" aria-label="Capítulo siguiente">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
             </button>
-            <button type="button" id="btn-next-passage" class="nav-arrow-btn icon-btn" title="Capítulo siguiente (›)">›</button>
           </div>
-          <div class="reader-tools">
-            <button
-              type="button"
-              id="btn-crossrefs"
-              class="icon-btn crossref-btn"
-              title="Referencias cruzadas (pasajes relacionados)"
-              aria-label="Referencias cruzadas"
-            >
-              <svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 7h8a3 3 0 0 1 0 6h-3"/>
-                <path d="M17 17H9a3 3 0 0 1 0-6h3"/>
-                <path d="M8 7l-3 3 3 3"/>
-                <path d="M16 17l3-3-3-3"/>
-              </svg>
+          <div class="toolbar-side end">
+            <button type="button" id="btn-crossrefs" class="icon-btn" title="Referencias cruzadas (pasajes relacionados)" aria-label="Referencias cruzadas" aria-haspopup="dialog">
+              <svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></svg>
             </button>
-            <span id="sel-info" class="sel-info"></span>
           </div>
         </div>
 
@@ -176,20 +164,21 @@
           </button>
           <select id="sel-study-module" class="native-proxy" tabindex="-1" aria-hidden="true" aria-label="Módulo de estudio"></select>
           <div id="verse-stepper" class="verse-stepper hidden" role="group" aria-label="Versículo del comentario">
-            <button type="button" id="btn-verse-prev" class="icon-btn" title="Versículo anterior (← o Alt+↑)" aria-label="Versículo anterior">‹</button>
+            <button type="button" id="btn-verse-prev" class="step-btn" title="Versículo anterior (← o Alt+↑)" aria-label="Versículo anterior"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
             <span id="verse-stepper-label" class="verse-stepper-label" aria-live="polite">v.1</span>
-            <button type="button" id="btn-verse-next" class="icon-btn" title="Versículo siguiente (→ o Alt+↓)" aria-label="Versículo siguiente">›</button>
+            <button type="button" id="btn-verse-next" class="step-btn" title="Versículo siguiente (→ o Alt+↓)" aria-label="Versículo siguiente"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
           <div id="dev-stepper" class="verse-stepper dev-stepper hidden" role="group" aria-label="Día del devocional">
-            <button type="button" id="btn-dev-prev" class="icon-btn" title="Día anterior (←)" aria-label="Día anterior">‹</button>
+            <button type="button" id="btn-dev-prev" class="step-btn" title="Día anterior (←)" aria-label="Día anterior"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
             <span id="dev-stepper-label" class="verse-stepper-label" aria-live="polite">—</span>
-            <button type="button" id="btn-dev-next" class="icon-btn" title="Día siguiente (→)" aria-label="Día siguiente">›</button>
-            <button type="button" id="btn-dev-today" class="glass-btn compact" title="Volver a la lectura de hoy">Hoy</button>
+            <button type="button" id="btn-dev-next" class="step-btn" title="Día siguiente (→)" aria-label="Día siguiente"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" id="btn-dev-today" class="step-today" title="Volver a la lectura de hoy">Hoy</button>
           </div>
-          <div id="commentary-filters" class="commentary-filters hidden">
-            <label class="chk"><input type="checkbox" id="flt-verse" checked /> Versículo</label>
-            <label class="chk"><input type="checkbox" id="flt-chapter" /> Capítulo</label>
-            <label class="chk"><input type="checkbox" id="flt-book" /> Libro</label>
+          <!-- Pills that switch on and off; the checkbox inside each one still does the work -->
+          <div id="commentary-filters" class="commentary-filters hidden" role="group" aria-label="Notas que se muestran">
+            <label class="chk"><input type="checkbox" id="flt-verse" checked /><span>Versículo</span></label>
+            <label class="chk"><input type="checkbox" id="flt-chapter" /><span>Capítulo</span></label>
+            <label class="chk"><input type="checkbox" id="flt-book" /><span>Libro</span></label>
           </div>
           <div id="dict-search-row" class="dict-search-row hidden">
             <input type="search" id="dict-query" class="glass-input grow" placeholder="Buscar…" />
@@ -199,8 +188,28 @@
 
         <!-- Biblia view -->
         <div id="view-biblia" class="ws-view">
-          <div id="bible-content" class="bible-content" tabindex="0">
-            <div class="empty-state">Seleccione una carpeta de módulos e-Sword para comenzar.</div>
+          <!-- «Desplazamiento»: only #bible-content shows. «Libro»: app.v7.js lays the chapter out in
+               pages and the rest of this stage (paper, running heads, page foot, edges) appears. -->
+          <div id="book-stage" class="book-stage">
+            <div id="book-paper" class="book-paper" aria-hidden="true">
+              <div class="book-leaves left"><i></i><i></i><i></i><i></i></div>
+              <div class="book-leaves right"><i></i><i></i><i></i><i></i></div>
+              <div class="book-leaf first"></div>
+              <div class="book-leaf second"></div>
+              <div class="book-spine"></div>
+            </div>
+            <div id="book-heads" class="book-heads" aria-hidden="true"><span class="book-head first"></span><span class="book-head second"></span></div>
+            <div id="book-clip" class="book-clip">
+              <div id="bible-content" class="bible-content" tabindex="0">
+                <div class="empty-state">Seleccione una carpeta de módulos e-Sword para comenzar.</div>
+              </div>
+            </div>
+            <div id="book-foot" class="book-foot">
+              <span id="book-left" class="book-left" aria-live="polite"></span>
+              <span class="book-progress"><span class="book-bar" aria-hidden="true"><i id="book-bar-fill"></i></span><span id="book-percent" title="Leído del libro"></span></span>
+            </div>
+            <button type="button" id="btn-page-prev" class="page-edge prev" title="Página anterior (←)" aria-label="Página anterior"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span></button>
+            <button type="button" id="btn-page-next" class="page-edge next" title="Página siguiente (→)" aria-label="Página siguiente"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
           </div>
         </div>
 
@@ -208,7 +217,7 @@
         <div id="view-study" class="ws-view hidden">
           <!-- e-Sword style topic index (Diccionario and Léxico); app.v7.js fills it -->
           <nav id="dict-index" class="dict-index hidden" aria-label="Índice de temas"></nav>
-          <div id="study-content" class="study-content study-content-main">
+          <div id="study-content" class="study-content">
             <div class="empty-state soft">Seleccione un recurso en las pestañas de arriba.</div>
           </div>
         </div>
@@ -218,16 +227,13 @@
       <aside class="study-pane glass context-pane">
         <div class="context-header">
           <h2 id="analysis-title">Análisis</h2>
-          <p class="hint-mini" id="analysis-hint">
-            Aquí aparecen <strong>otros</strong> módulos con el mismo tema (resúmenes). El panel central muestra el módulo principal elegido arriba.
-          </p>
+          <p class="hint-mini hidden" id="analysis-hint"></p>
         </div>
-        <div id="analysis-query" class="analysis-query hidden"></div>
         <div id="link-panel-inline" class="link-panel-inline">
           <div class="empty-state soft">Seleccione una palabra o un versículo para ver otros recursos.</div>
         </div>
         <div class="context-actions">
-          <button type="button" id="btn-clear-word" class="glass-btn full subtle">Quitar selección de palabra</button>
+          <button type="button" id="btn-clear-word" class="glass-btn hidden">Quitar selección</button>
         </div>
       </aside>
     </div>
@@ -245,7 +251,7 @@
       </button>
       <h2 id="books-title">Libros</h2>
       <span id="books-subtitle" class="books-subtitle"></span>
-      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar">×</button>
+      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="books-tools" id="books-tools">
       <input type="search" id="book-filter" class="glass-input grow" placeholder="Buscar libro…" aria-label="Buscar libro" autocomplete="off" spellcheck="false" />
@@ -256,18 +262,18 @@
   <!-- One dropdown menu for every [data-menu-for] button (body level: never clipped by a pane) -->
   <div id="glass-menu" class="glass-menu hidden"></div>
 
-  <div id="panel-verse-picker" class="soft-panel hidden">
+  <div id="panel-verse-picker" class="soft-panel hidden" role="dialog" aria-labelledby="verse-picker-title">
     <div class="soft-panel-header">
-      <h2>Elegir versículo</h2>
-      <button type="button" class="icon-btn panel-close" data-close>×</button>
+      <h2 id="verse-picker-title">Elegir versículo</h2>
+      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="verse-grid" class="verse-grid"></div>
   </div>
 
-  <div id="panel-history" class="soft-panel hidden">
+  <div id="panel-history" class="soft-panel hidden" role="dialog" aria-labelledby="history-title">
     <div class="soft-panel-header">
-      <h2>Historial · Recientes</h2>
-      <button type="button" class="icon-btn panel-close" data-close>×</button>
+      <h2 id="history-title">Historial</h2>
+      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="history-list" class="history-list"></div>
   </div>
@@ -275,82 +281,104 @@
   <div id="panel-crossrefs" class="soft-panel hidden" role="dialog" aria-labelledby="crossrefs-title">
     <div class="soft-panel-header">
       <h2 id="crossrefs-title">Referencias cruzadas</h2>
-      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar">×</button>
+      <span class="crossrefs-from" id="crossrefs-from">—</span>
+      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="crossrefs-toolbar">
-      <div class="crossrefs-from" id="crossrefs-from">—</div>
       <button type="button" class="picker-btn grow" data-menu-for="sel-crossref-source" data-label="Fuente de referencias" aria-controls="glass-menu" aria-haspopup="listbox" aria-expanded="false" aria-label="Fuente de referencias">
         <span class="pk-text"><span class="pk-main">—</span></span>
         <svg class="pk-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <select id="sel-crossref-source" class="native-proxy" tabindex="-1" aria-hidden="true" title="Fuente de referencias"></select>
     </div>
-    <p class="hint-mini crossrefs-hint" id="crossrefs-hint">
-      Pasajes relacionados (OpenBible / TSK). Clic en una referencia para ir al pasaje.
-    </p>
     <div id="crossrefs-list" class="crossrefs-list">
       <div class="empty-state soft">Cargando…</div>
     </div>
+    <p class="hint-mini crossrefs-hint" id="crossrefs-hint">Clic en una referencia para ir al pasaje.</p>
   </div>
 
-  <div id="panel-settings" class="soft-panel hidden">
+  <div id="panel-settings" class="soft-panel hidden" role="dialog" aria-labelledby="settings-title">
     <div class="soft-panel-header">
-      <h2>Ajustes</h2>
-      <button type="button" class="icon-btn panel-close" data-close>×</button>
+      <h2 id="settings-title">Ajustes</h2>
+      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="settings-body">
-      <label class="field-label">Carpeta de módulos e-Sword</label>
+      <label class="field-label" for="modules-path">Carpeta de módulos e-Sword</label>
       <div class="path-row">
         <input type="text" id="modules-path" class="glass-input grow" placeholder="Ruta de la carpeta…" />
         <button type="button" id="btn-pick-modules" class="glass-btn">Elegir…</button>
       </div>
-      <div class="path-row">
-        <button type="button" id="btn-apply-path" class="glass-btn grow">Usar esta ruta</button>
-        <button type="button" id="btn-use-default-espada" class="glass-btn grow">Usar «for mac espada»</button>
+      <div class="btn-row">
+        <button type="button" id="btn-apply-path" class="glass-btn">Usar esta ruta</button>
+        <button type="button" id="btn-use-default-espada" class="glass-btn">Usar «for mac espada»</button>
       </div>
       <p class="hint">
         Carpeta recomendada:
         <code>~/Downloads/for mac espada</code>.
         Interlineales (p. ej. iRV 1960+) enlazan palabras en español con números Strong.
       </p>
-      <button type="button" id="btn-refresh-modules" class="glass-btn">Actualizar lista de módulos</button>
+      <div class="btn-row">
+        <button type="button" id="btn-refresh-modules" class="glass-btn">Actualizar lista de módulos</button>
+      </div>
       <div class="settings-meta" id="modules-meta"></div>
     </div>
   </div>
 
-  <div id="panel-theme" class="soft-panel compact hidden">
+  <!-- Apariencia: drops down from its button, over a clear overlay, so the page behind is the preview.
+       Same order and words as the iPhone's sheet. -->
+  <div id="panel-theme" class="soft-panel appearance hidden" role="dialog" aria-labelledby="theme-panel-title">
     <div class="soft-panel-header">
-      <h2 id="theme-panel-title">Temas</h2>
-      <button type="button" class="icon-btn panel-close" data-close>×</button>
+      <h2 id="theme-panel-title">Apariencia</h2>
+      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <p class="theme-panel-hint" id="theme-panel-hint">Elija un tema para la lectura. Deslice si no caben todos.</p>
-    <!-- Static fallback; app.v7.js rebuilds from window.ESPADA_THEMES -->
-    <div class="theme-grid" id="theme-grid">
-      <button type="button" class="theme-card" data-theme="true-dark"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">True Dark</span></button>
-      <button type="button" class="theme-card" data-theme="plain-white"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">Plain White</span></button>
-      <button type="button" class="theme-card" data-theme="warm-paper"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">Warm Paper</span></button>
-      <button type="button" class="theme-card" data-theme="high-contrast"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">High Contrast</span></button>
-      <button type="button" class="theme-card" data-theme="pastel-green"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">Pastel Green</span></button>
-      <button type="button" class="theme-card" data-theme="pastel-yellow"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">Pastel Yellow</span></button>
-      <button type="button" class="theme-card" data-theme="light-blue"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">Light Blue</span></button>
-      <button type="button" class="theme-card" data-theme="frosted-glass"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">Frosted Glass</span></button>
-      <button type="button" class="theme-card" data-theme="muted-lila"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-card-label">Muted Lila</span></button>
-    </div>
+    <section class="ap-sec">
+      <h3 class="field-label" id="ap-size-title">Tamaño del texto</h3>
+      <div class="size-row">
+        <span class="size-a" aria-hidden="true">A</span>
+        <input type="range" id="read-size" class="size-range" min="13" max="40" step="1" value="17" aria-labelledby="ap-size-title" />
+        <span class="size-a big" aria-hidden="true">A</span>
+      </div>
+      <div class="size-dots" id="size-dots" role="group" aria-label="Tamaños rápidos"></div>
+    </section>
+    <section class="ap-sec">
+      <h3 class="field-label" id="ap-view-title">Vista de lectura</h3>
+      <div class="ap-pills" id="view-pills" role="group" aria-labelledby="ap-view-title">
+        <button type="button" class="ap-pill" data-view="book" aria-pressed="false">Libro</button>
+        <button type="button" class="ap-pill" data-view="scroll" aria-pressed="true">Desplazamiento</button>
+      </div>
+    </section>
+    <section class="ap-sec">
+      <h3 class="field-label" id="ap-look-title">Estilo del libro</h3>
+      <div class="look-grid" id="look-grid" role="group" aria-labelledby="ap-look-title"></div>
+    </section>
     <!-- Reading font (fonts bundled in ui/fonts/, OFL). app.v7.js fills #font-grid from READ_FONTS. -->
-    <section class="font-section" aria-labelledby="font-section-title">
+    <section class="ap-sec" aria-labelledby="font-section-title">
       <h3 class="field-label" id="font-section-title">Fuente de lectura</h3>
-      <p class="theme-panel-hint">Para la Biblia, comentarios, diccionarios, léxicos y notas. Hebreo y griego usan siempre Libertinus Serif, como en iOS. OpenDyslexic, Atkinson y Lexend están pensadas para facilitar la lectura (p. ej. con dislexia).</p>
       <div class="font-grid" id="font-grid" role="group" aria-labelledby="font-section-title"></div>
-      <p class="font-preview" id="font-preview">«Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito…» — Juan 3:16</p>
-      <p class="font-preview-orig" lang="und">ἀγάπη · λόγος · אַהֲבָה · בְּרֵאשִׁית <span class="font-preview-note">(Libertinus Serif)</span></p>
+      <p class="ap-hint">El griego y el hebreo usan siempre Libertinus Serif. OpenDyslexic, Atkinson y Lexend facilitan la lectura, por ejemplo con dislexia.</p>
+    </section>
+    <section class="ap-sec">
+      <h3 class="field-label" id="ap-theme-title">Tema</h3>
+      <!-- Static fallback; app.v7.js rebuilds from window.ESPADA_THEMES -->
+      <div class="theme-grid" id="theme-grid" role="group" aria-labelledby="ap-theme-title">
+        <button type="button" class="theme-card" data-theme="true-dark"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">True Dark</span></button>
+        <button type="button" class="theme-card" data-theme="plain-white"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">Plain White</span></button>
+        <button type="button" class="theme-card" data-theme="warm-paper"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">Warm Paper</span></button>
+        <button type="button" class="theme-card" data-theme="high-contrast"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">High Contrast</span></button>
+        <button type="button" class="theme-card" data-theme="pastel-green"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">Pastel Green</span></button>
+        <button type="button" class="theme-card" data-theme="pastel-yellow"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">Pastel Yellow</span></button>
+        <button type="button" class="theme-card" data-theme="light-blue"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">Light Blue</span></button>
+        <button type="button" class="theme-card" data-theme="frosted-glass"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">Frosted Glass</span></button>
+        <button type="button" class="theme-card" data-theme="muted-lila"><span class="theme-swatch" aria-hidden="true">Aa</span><span class="theme-card-label">Muted Lila</span></button>
+      </div>
     </section>
   </div>
 
   <!-- Soft detail panel (optional deep dive — not separate app windows) -->
-  <div id="panel-link" class="soft-panel link-panel hidden">
+  <div id="panel-link" class="soft-panel link-panel hidden" role="dialog" aria-labelledby="link-panel-title">
     <div class="soft-panel-header">
       <h2 id="link-panel-title">Detalle</h2>
-      <button type="button" class="icon-btn panel-close" data-close>×</button>
+      <button type="button" class="icon-btn panel-close" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="link-panel-body" class="link-panel-body"></div>
     <div class="link-panel-actions">
@@ -381,7 +409,7 @@
   </div>
 
   <!-- Theme list first (its own file: no inline script, see the CSP above), then the app. -->
-  <script src="themes.js?v=nav-tiles3"></script>
-  <script src="app.v7.js?v=nav-tiles3"></script>
+  <script src="themes.js?v=visual1"></script>
+  <script src="app.v7.js?v=visual1"></script>
 </body>
 </html>

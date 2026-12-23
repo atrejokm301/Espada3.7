@@ -330,6 +330,17 @@ class Element {
   get firstElementChild() {
     return this.children[0] || null;
   }
+  get lastElementChild() {
+    return this.children[this.children.length - 1] || null;
+  }
+  get nextElementSibling() {
+    const all = this.parentNode ? this.parentNode.children : [];
+    return all[all.indexOf(this) + 1] || null;
+  }
+  get previousElementSibling() {
+    const all = this.parentNode ? this.parentNode.children : [];
+    return all[all.indexOf(this) - 1] || null;
+  }
   get firstChild() {
     return this.childNodes[0] || null;
   }
@@ -451,6 +462,9 @@ class Element {
   }
   getElementsByTagName(t) {
     return this.querySelectorAll(t);
+  }
+  getElementsByClassName(c) {
+    return this.querySelectorAll("." + c);
   }
   // events
   addEventListener(type, fn) {

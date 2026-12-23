@@ -2,8 +2,10 @@
 
 :root {
   --font: "Libertinus Griego Hebreo", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
-  --radius: 16px;
-  --radius-sm: 10px;
+  /* House shapes: controls are pills (999px), icon-only buttons are circles; only tall
+     containers keep corners. */
+  --radius: 22px;
+  --radius-sm: 18px;
   --radius-lg: 22px;
   --blur: 28px;
   --blur-strong: 40px;
@@ -24,11 +26,20 @@
   --hl-peach: rgba(255, 170, 120, 0.4);
   --hl-underline: #5aa8ff;
   --sel-outline: rgba(100, 180, 255, 0.55);
+
+  /* «Libro»: how dark the fold between the pages gets, from the page to the spine */
+  --spine-1: 0.015;
+  --spine-2: 0.045;
+  --spine-3: 0.09;
+  --spine-4: 0.15;
+  --spine-5: 0.21;
 }
 
 /* ISS-33: link colour token (pastel themes point it at their darker --heading for AA contrast). */
 body {
   --link: var(--accent);
+  --track: rgba(var(--shade), 0.16); /* the empty part of a slider or progress bar */
+  --press: rgba(var(--shade), 0.14); /* a control under the finger */
 }
 
 /* —— Themes (glass materials) —— */
@@ -45,9 +56,22 @@ body[data-theme="true-dark"] {
   --accent-soft: rgba(126, 182, 255, 0.18);
   --heading: #9ec5ff;
   --reader-bg: rgba(8, 8, 10, 0.72);
+  --hl-gold: rgba(255, 200, 60, 0.33); /* thin enough for the light text over it */
   --border: 1px solid rgba(255, 255, 255, 0.1);
   --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   --chip-border: rgba(255, 255, 255, 0.12);
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: #17171a;
+  --table: #000000;
+  --leaf-a: #27272a;
+  --leaf-b: #3e3e41;
+  --page-edge: rgba(255, 255, 255, 0.10);
+  --shade: 0, 0, 0;
+  --glow-1: #425f85;
+  --glow-2: #3d3770;
+  --glow-3: #326664;
+  --pane: rgba(24, 24, 28, 0.84);
+  --pane-edge: rgba(255, 255, 255, 0.20);
 }
 
 body[data-theme="plain-white"] {
@@ -66,8 +90,21 @@ body[data-theme="plain-white"] {
   --border: 1px solid rgba(0, 0, 0, 0.08);
   --shadow: 0 10px 36px rgba(20, 30, 60, 0.1);
   --chip-border: rgba(0, 0, 0, 0.08);
+  --sel-outline: rgba(10, 102, 194, 0.42);
   --hl-underline: #0a66c2;
   --woc: #b71c1c;
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: #ffffff;
+  --table: #c2cfe0;
+  --leaf-a: #efefef;
+  --leaf-b: #d8d8d9;
+  --page-edge: rgba(28, 28, 30, 0.06);
+  --shade: 28, 28, 30;
+  --glow-1: #a1c0e1;
+  --glow-2: #acabe3;
+  --glow-3: #aee0df;
+  --pane: rgba(255, 255, 255, 0.86);
+  --pane-edge: rgba(255, 255, 255, 0.80);
 }
 
 body[data-theme="pastel-green"] {
@@ -78,7 +115,7 @@ body[data-theme="pastel-green"] {
   --glass-soft: rgba(220, 240, 226, 0.5);
   --text: #1a2e22;
   --text-dim: rgba(26, 46, 34, 0.76);
-  --text-muted: rgba(26, 46, 34, 0.66);
+  --text-muted: rgba(26, 46, 34, 0.7);
   --accent: #2d8a5a;
   --accent-soft: rgba(45, 138, 90, 0.14);
   --heading: #1f6b45;
@@ -86,8 +123,21 @@ body[data-theme="pastel-green"] {
   --border: 1px solid rgba(40, 100, 60, 0.12);
   --shadow: 0 10px 36px rgba(30, 80, 50, 0.12);
   --chip-border: rgba(40, 100, 60, 0.12);
+  --sel-outline: rgba(45, 138, 90, 0.5);
   --woc: #b71c1c;
   --link: var(--heading);
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: #f5fcf7;
+  --table: #b9d5c3;
+  --leaf-a: #e6eee8;
+  --leaf-b: #d0d9d3;
+  --page-edge: rgba(26, 46, 34, 0.06);
+  --shade: 26, 46, 34;
+  --glow-1: #a1cbb2;
+  --glow-2: #a8cec5;
+  --glow-3: #aed1ae;
+  --pane: rgba(245, 252, 247, 0.86);
+  --pane-edge: rgba(255, 255, 255, 0.80);
 }
 
 body[data-theme="pastel-yellow"] {
@@ -101,13 +151,26 @@ body[data-theme="pastel-yellow"] {
   --text-muted: rgba(44, 38, 16, 0.66);
   --accent: #b8860b;
   --accent-soft: rgba(184, 134, 11, 0.14);
-  --heading: #8a6508;
+  --heading: #7e5c07;
   --reader-bg: rgba(255, 253, 245, 0.82);
   --border: 1px solid rgba(140, 110, 20, 0.12);
   --shadow: 0 10px 36px rgba(100, 80, 20, 0.12);
   --chip-border: rgba(140, 110, 20, 0.12);
+  --sel-outline: rgba(184, 134, 11, 0.5);
   --woc: #b71c1c;
   --link: var(--heading);
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: #fcf7e6;
+  --table: #e2d5ae;
+  --leaf-a: #ede8d7;
+  --leaf-b: #d9d3c2;
+  --page-edge: rgba(44, 38, 16, 0.06);
+  --shade: 44, 38, 16;
+  --glow-1: #e0cb91;
+  --glow-2: #d6dd99;
+  --glow-3: #e4b69d;
+  --pane: rgba(252, 247, 230, 0.86);
+  --pane-edge: rgba(255, 255, 255, 0.80);
 }
 
 /*
@@ -123,7 +186,7 @@ body[data-theme="warm-paper"] {
   --glass-soft: rgba(244, 236, 224, 0.55);
   --text: #33291f;
   --text-dim: rgba(51, 41, 31, 0.76);
-  --text-muted: rgba(51, 41, 31, 0.66);
+  --text-muted: rgba(51, 41, 31, 0.7);
   --accent: #8c5a2e;
   --accent-soft: rgba(140, 90, 46, 0.14);
   --heading: #5c3d20;
@@ -131,9 +194,22 @@ body[data-theme="warm-paper"] {
   --border: 1px solid rgba(115, 82, 46, 0.14);
   --shadow: 0 12px 36px rgba(80, 50, 20, 0.10);
   --chip-border: rgba(115, 82, 46, 0.14);
+  --sel-outline: rgba(140, 90, 46, 0.45);
   --hl-underline: #8c5a2e;
   --woc: #b8291f;
   color-scheme: light;
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: #faf6f0;
+  --table: #ded1c4;
+  --leaf-a: #ece8e1;
+  --leaf-b: #d8d3cc;
+  --page-edge: rgba(51, 41, 31, 0.06);
+  --shade: 51, 41, 31;
+  --glow-1: #d3beaa;
+  --glow-2: #d7d2b1;
+  --glow-3: #d9bbb8;
+  --pane: rgba(250, 246, 240, 0.86);
+  --pane-edge: rgba(255, 255, 255, 0.80);
 }
 
 /* High Contrast — max legibility (a11y / bright rooms) */
@@ -153,9 +229,22 @@ body[data-theme="high-contrast"] {
   --border: 1px solid rgba(0, 0, 0, 0.28);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   --chip-border: rgba(0, 0, 0, 0.28);
+  --sel-outline: rgba(0, 77, 179, 0.6);
   --hl-underline: #004db3;
   --woc: #c00000;
   color-scheme: light;
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: #ffffff;
+  --table: #d3dce9;
+  --leaf-a: #ededed;
+  --leaf-b: #d4d4d4;
+  --page-edge: rgba(0, 0, 0, 0.06);
+  --shade: 0, 0, 0;
+  --glow-1: #adc6e7;
+  --glow-2: #bdb8ea;
+  --glow-3: #bdebea;
+  --pane: rgba(255, 255, 255, 0.86);
+  --pane-edge: rgba(255, 255, 255, 0.80);
 }
 
 body[data-theme="light-blue"] {
@@ -170,11 +259,25 @@ body[data-theme="light-blue"] {
   --accent: #2b6cb0;
   --accent-soft: rgba(43, 108, 176, 0.14);
   --heading: #1a4f8a;
+  --link: #2864a4; /* the accent, a shade darker: small text on a tint */
   --reader-bg: rgba(248, 252, 255, 0.82);
   --border: 1px solid rgba(40, 90, 150, 0.12);
   --shadow: 0 10px 36px rgba(30, 70, 120, 0.12);
   --chip-border: rgba(40, 90, 150, 0.12);
+  --sel-outline: rgba(43, 108, 176, 0.45);
   --woc: #b71c1c;
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: #f2f7ff;
+  --table: #b6cce3;
+  --leaf-a: #e2e8f1;
+  --leaf-b: #ccd3dd;
+  --page-edge: rgba(20, 37, 54, 0.06);
+  --shade: 20, 37, 54;
+  --glow-1: #9ebedf;
+  --glow-2: #a7b0e2;
+  --glow-3: #a8d6e0;
+  --pane: rgba(242, 247, 255, 0.86);
+  --pane-edge: rgba(255, 255, 255, 0.80);
 }
 
 /*
@@ -186,6 +289,7 @@ body[data-theme="light-blue"] {
 body[data-theme="frosted-glass"] {
   --bg-base: transparent;
   --bg-deep: transparent;
+  --bg-solid: #16233b; /* where a small picture needs a colour behind it */
   /*
     Navy panel tint always present so frost never reads pure white if the
     system NSVisualEffectView flips light after sleep / appearance change.
@@ -196,17 +300,22 @@ body[data-theme="frosted-glass"] {
   --glass-soft: rgba(18, 32, 56, 0.18);
   --text: #f5f7fc;
   --text-dim: rgba(245, 247, 252, 0.88);
-  --text-muted: rgba(245, 247, 252, 0.62);
+  --text-muted: rgba(245, 247, 252, 0.7);
   --accent: #d0bde0;
   --accent-soft: rgba(185, 163, 201, 0.16);
   --heading: #ebe0f5;
+  --link: #dccdea; /* the accent, a shade lighter: small text on a tint */
   /* Reader: navy wash for long-form text */
   --reader-bg: rgba(8, 18, 36, 0.28);
   --border: 1px solid rgba(220, 200, 240, 0.14);
   --shadow: 0 8px 28px rgba(4, 10, 24, 0.10), 0 1px 0 rgba(220, 200, 240, 0.08) inset;
   --chip-border: rgba(185, 163, 201, 0.16);
   --hl-underline: #d4c0e4;
-  --hl-violet: rgba(185, 163, 201, 0.45);
+  /* Thin enough for the white text over them */
+  --hl-gold: rgba(255, 200, 60, 0.31);
+  --hl-lime: rgba(140, 220, 100, 0.31);
+  --hl-peach: rgba(255, 170, 120, 0.34);
+  --hl-violet: rgba(185, 163, 201, 0.38);
   --hl-sky: rgba(120, 160, 220, 0.4);
   --sel-outline: rgba(185, 163, 201, 0.55);
   /* Prefer native frost; keep CSS blur mild so it doesn't "mud" the glass */
@@ -214,6 +323,18 @@ body[data-theme="frosted-glass"] {
   --blur-strong: 18px;
   --woc: #f0a8b8;
   color-scheme: dark;
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: rgba(17, 28, 50, 0.92);
+  --table: rgba(5, 11, 24, 0.42);
+  --leaf-a: #1c2740;
+  --leaf-b: #2b3650;
+  --page-edge: rgba(255, 255, 255, 0.10);
+  --shade: 0, 0, 0;
+  --glow-1: rgba(118, 114, 143, 0.50);
+  --glow-2: rgba(110, 101, 129, 0.45);
+  --glow-3: rgba(88, 96, 123, 0.45);
+  --pane: rgba(14, 24, 44, 0.66);
+  --pane-edge: rgba(255, 255, 255, 0.16);
 }
 
 /*
@@ -242,6 +363,18 @@ body[data-theme="muted-lila"] {
   --sel-outline: rgba(143, 111, 168, 0.5);
   --woc: #b71c1c;
   --link: var(--heading);
+  /* Libro: paper, table, page edges, spine shade; glow and panes of «Cristal» */
+  --paper: #f7f2fc;
+  --table: #d0c5da;
+  --leaf-a: #e9e3ee;
+  --leaf-b: #d4cfda;
+  --page-edge: rgba(42, 34, 52, 0.06);
+  --shade: 42, 34, 52;
+  --glow-1: #c9b9d6;
+  --glow-2: #d3bdd7;
+  --glow-3: #c6c0da;
+  --pane: rgba(247, 242, 252, 0.86);
+  --pane-edge: rgba(255, 255, 255, 0.80);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -369,34 +502,21 @@ body[data-theme="frosted-glass"] .study-content {
   text-shadow: 0 1px 3px rgba(4, 10, 24, 0.55);
 }
 
+body[data-theme="frosted-glass"] .mode-btn.active {
+  color: var(--text);
+}
 body[data-theme="frosted-glass"] .ws-tab.active {
-  color: var(--heading);
+  color: var(--text);
   background: color-mix(in srgb, var(--glass-strong) 70%, var(--accent) 30%);
   box-shadow:
     0 1px 0 rgba(220, 200, 240, 0.12) inset,
     0 2px 12px rgba(4, 10, 24, 0.14);
 }
 
-body[data-theme="frosted-glass"] .theme-card[data-theme="frosted-glass"],
-body[data-theme="frosted-glass"] .theme-card.active {
-  background:
-    linear-gradient(145deg, rgba(185, 163, 201, 0.14), rgba(20, 40, 72, 0.18));
-}
-
 body[data-theme="frosted-glass"] .glass-select {
   background-image:
     linear-gradient(180deg, rgba(185, 163, 201, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b9a3c9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-}
-
-/* Modals stay denser than chrome so they remain readable */
-body[data-theme="frosted-glass"] .soft-panel,
-body[data-theme="frosted-glass"] .tooltip,
-body[data-theme="frosted-glass"] .ctx-menu {
-  background: rgba(12, 24, 44, 0.40);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border-color: rgba(185, 163, 201, 0.20);
 }
 
 body[data-theme="frosted-glass"] .overlay {
@@ -466,7 +586,7 @@ body[data-theme="muted-lila"] .glass {
   min-width: 0;
   height: 100%;
   align-items: center;
-  padding-left: 62px; /* traffic lights (16px titlebar padding + 62px = the old 78px) */
+  padding-left: 76px; /* the window buttons end 76px from the edge; the name starts 16px later */
   -webkit-app-region: drag;
   app-region: drag;
 }
@@ -486,11 +606,6 @@ body[data-theme="muted-lila"] .glass {
 .titlebar [data-no-drag] {
   -webkit-app-region: no-drag;
   app-region: no-drag;
-}
-
-.app-mark {
-  font-size: 15px;
-  opacity: 0.9;
 }
 
 .app-title {
@@ -637,19 +752,24 @@ body[data-theme="muted-lila"] .glass {
   background: var(--accent-soft);
   border: var(--border);
   border-radius: 999px;
-  padding: 3px 8px;
+  padding: 4px 12px;
   cursor: pointer;
+  transition: border-color 0.15s var(--ease);
 }
 
 .chip-strong:hover {
-  outline: 1px solid var(--accent);
+  border-color: var(--accent);
 }
 
 /* —— Layout —— */
 .main-layout {
   flex: 1;
   display: grid;
-  grid-template-columns: var(--sidebar-w) 1fr var(--study-w);
+  /* From 1100 to 1236 px the two side panes take the new width; from there on, the text does */
+  grid-template-columns:
+    clamp(196px, calc(196px + (100vw - 1100px) * 0.32), var(--sidebar-w))
+    minmax(0, 1fr)
+    clamp(248px, calc(248px + (100vw - 1100px) * 0.68), var(--study-w));
   gap: 10px;
   padding: 10px; /* the tab row is gone (tabs live in the titlebar): same gutter on top */
   min-height: 0;
@@ -668,6 +788,7 @@ body[data-theme="muted-lila"] .glass {
 .sidebar {
   padding: 14px 12px;
   gap: 10px;
+  overflow-y: auto; /* Paralela's two extra menus in a short window */
 }
 
 .reader-pane {
@@ -704,9 +825,9 @@ body[data-theme="muted-lila"] .glass {
 .glass-btn {
   font: inherit;
   color: var(--text);
-  background: color-mix(in srgb, var(--glass-soft) 88%, transparent);
+  background: var(--glass-soft);
   border: var(--border);
-  border-radius: 12px;
+  border-radius: 999px;
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
@@ -759,7 +880,9 @@ body[data-theme="muted-lila"] .glass {
 
 .glass-input {
   width: 100%;
-  padding: 8px 10px;
+  min-height: 36px;
+  padding: 8px 16px;
+  font-size: 13px;
   outline: none;
 }
 
@@ -769,8 +892,13 @@ body[data-theme="muted-lila"] .glass {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* A button is a pill as wide as its words, never stretched over its row. */
 .glass-btn {
-  padding: 8px 12px;
+  min-height: 36px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s var(--ease), transform 0.12s var(--ease);
 }
@@ -783,32 +911,50 @@ body[data-theme="muted-lila"] .glass {
   transform: scale(0.98);
 }
 
-.glass-btn.full {
-  width: 100%;
-}
-
 .glass-btn.compact {
-  padding: 8px 10px;
-  min-width: 44px;
+  min-height: 32px;
+  padding: 6px 16px;
 }
 
+/* A button with only an icon is a circle. */
 .icon-btn {
   font: inherit;
   color: var(--text);
-  background: transparent;
+  background: var(--glass-soft);
   border: var(--border);
-  border-radius: 10px;
-  width: 34px;
-  height: 34px;
+  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s var(--ease);
+  transition: background 0.15s var(--ease), color 0.15s var(--ease), transform 0.12s var(--ease);
 }
 
-.icon-btn:hover {
+.icon-btn:hover:not(:disabled) {
   background: var(--accent-soft);
+  color: var(--heading);
+}
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.icon-btn[aria-expanded="true"] {
+  color: var(--heading);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+/* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
+.icon-btn:focus,
+.glass-btn:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.icon-btn:focus:not(:focus-visible),
+.glass-btn:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .nav-block {
@@ -873,222 +1019,244 @@ body[data-theme="muted-lila"] .glass {
   display: none !important;
 }
 
-.location-label {
-  font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.35;
-  margin-top: auto;
-  padding-top: 8px;
-}
-
-.sidebar-footer {
-  margin-top: auto;
-}
-
 /* —— Reader —— */
 .reader-toolbar {
-  padding: 14px 22px 8px;
+  padding: 12px 16px 10px;
   flex-shrink: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(36px, 1fr) auto minmax(36px, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
 }
-
-.header-nav-cluster {
+.toolbar-side {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+.toolbar-side.end {
+  justify-content: flex-end;
 }
 
-.location-chip-btn {
+/* ‹ | Gálatas 5:1 | › — one bar in three parts, as on the iPhone */
+.passage-bar {
+  display: flex;
+  align-items: stretch;
+  height: 40px;
+  min-width: 0;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--glass-soft);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  overflow: hidden;
+}
+.pb-step,
+.pb-main {
   font: inherit;
-  background: var(--glass-soft);
-  border: var(--border);
-  border-radius: 999px;
-  padding: 4px 14px;
+  color: var(--text-dim);
+  background: transparent;
+  border: 0;
+  padding: 0;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
-}
-
-.location-chip-btn:hover {
-  background: var(--glass-strong);
-  border-color: var(--accent);
-}
-
-.nav-arrow-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  font-size: 17px;
-  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--glass-soft);
-  border: var(--border);
-  cursor: pointer;
-  transition: all 0.18s var(--ease);
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
-
-.nav-arrow-btn:hover {
+.pb-step {
+  width: 44px;
+  flex-shrink: 0;
+}
+.pb-main {
+  min-width: 0;
+  padding: 0 20px;
+  border-left: var(--border);
+  border-right: var(--border);
+}
+.pb-step:hover:not(:disabled),
+.pb-main:hover {
   background: var(--accent-soft);
-  border-color: var(--accent);
   color: var(--heading);
-  transform: scale(1.06);
 }
-
-.book-history-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  font-size: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--glass-soft);
-  border: var(--border);
-  cursor: pointer;
-  transition: all 0.18s var(--ease);
+.pb-step:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
-
-.reader-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.crossref-btn {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--glass-soft);
-  border: var(--border);
-  cursor: pointer;
-  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.18s var(--ease);
-}
-
-.crossref-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--heading);
-  transform: scale(1.05);
-}
-
 /* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
-.crossref-btn:focus {
+.pb-step:focus,
+.pb-main:focus {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
-.crossref-btn:focus:not(:focus-visible) {
+.pb-step:focus:not(:focus-visible),
+.pb-main:focus:not(:focus-visible) {
   outline: none;
 }
-
-.crossrefs-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px 8px;
+/* The end parts of a bar are round where the bar is, and so is their focus ring */
+.pb-step:first-child,
+.step-btn:first-child {
+  border-radius: 999px 0 0 999px;
 }
-
-.crossrefs-from {
-  font-size: 13px;
-  font-weight: 600;
+.pb-step:last-child,
+.step-btn:last-child {
+  border-radius: 0 999px 999px 0;
+}
+/* The control a panel hangs from stays lit while it is open */
+.pb-main[aria-expanded="true"],
+.step-value[aria-expanded="true"],
+.verse-tile[aria-expanded="true"],
+.glass-btn[aria-expanded="true"] {
+  color: var(--heading);
+  background: var(--accent-soft);
+}
+.verse-tile[aria-expanded="true"],
+.glass-btn[aria-expanded="true"] {
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.look-card:active .look-pic,
+.theme-card:active .theme-swatch {
+  transform: scale(0.96);
+}
+.chapter-heading {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--heading);
   white-space: nowrap;
-}
-
-.crossrefs-hint {
-  padding: 0 16px 8px;
-  margin: 0;
-}
-
-.crossrefs-list {
-  padding: 4px 12px 16px;
-  max-height: min(56vh, 480px);
-  overflow: auto;
-}
-
-.crossref-row {
+  font-variant-numeric: tabular-nums;
   display: flex;
+  gap: 0.28em;
+  min-width: 0;
+}
+/* A long name gives way («2 Tesaloni… 2:13»), never the chapter and verse */
+.ph-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ph-ref {
+  flex-shrink: 0;
+}
+
+/* References: a flow of pills, as wide as each reference */
+.crossrefs-toolbar {
+  padding: 4px 14px 10px;
+}
+.crossrefs-from {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crossrefs-hint {
+  margin: 0;
+  padding: 8px 14px 0;
+}
+.crossrefs-list {
+  padding: 2px 14px 6px;
+}
+.crossref-row {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--link);
+  display: inline-flex;
   align-items: baseline;
-  gap: 10px;
-  padding: 10px 12px;
-  margin-bottom: 6px;
-  border-radius: 12px;
+  gap: 8px;
+  min-height: 32px;
+  padding: 6px 16px;
+  margin: 0 6px 8px 0;
+  border-radius: 999px;
   background: var(--glass-soft);
   border: var(--border);
   cursor: pointer;
-  transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
-
 .crossref-row:hover {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
-
-.crossref-row .cr-label {
-  font-weight: 600;
-  color: var(--accent);
-  flex: 1;
-  min-width: 0;
+/* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
+.crossref-row:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
-
+.crossref-row:focus:not(:focus-visible) {
+  outline: none;
+}
 .crossref-row .cr-votes {
   font-size: 11px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  flex-shrink: 0;
+  color: var(--text-muted);
 }
-
 .crossref-block {
-  padding: 12px 14px;
-  margin-bottom: 8px;
-  border-radius: 12px;
-  background: var(--glass-soft);
-  border: var(--border);
-  line-height: 1.55;
+  padding: 4px 4px 12px;
+  line-height: 1.6;
   font-size: 14px;
 }
 
-.book-history-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--heading);
-  transform: scale(1.06);
+.book-stage,
+.book-clip {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-
-.chapter-heading {
-  margin: 0;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--heading);
-  display: inline-block;
-}
-
-.sel-info {
-  font-size: 12px;
-  color: var(--text-muted);
+/* Paper, running heads, page foot and page edges belong to «Libro» only (see «Libro» below) */
+.book-paper,
+.book-heads,
+.book-foot,
+.page-edge {
+  display: none;
 }
 
 .bible-content {
   flex: 1;
   overflow: auto;
-  padding: 8px 22px 28px;
+  /* One column of about 75 letters, centred: the padding grows with the pane, so the scroll bar
+     stays at its edge. */
+  padding: 12px max(22px, calc(50% - 20em)) 48px;
   font-size: 17px;
-  line-height: 1.72;
+  font-size: var(--read-size, 17px);
+  line-height: 1.7;
   outline: none;
   user-select: text;
+}
+/* Paralela: the columns use the whole pane */
+.reader-pane[data-page="wide"] .bible-content {
+  padding: 4px 18px 32px;
+}
+
+/* The chapter opens like a printed one: the book's name over a big number */
+.ch-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.4em 0 1.5em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ch-book {
+  font-size: max(11px, 0.62em);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  margin-right: -0.16em; /* the last letter's spacing would push the name off centre */
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ch-num {
+  display: flex;
+  align-items: center;
+  font-size: 2.3em;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--text);
+  font-variant-numeric: lining-nums;
 }
 
 .bible-content .empty-state,
@@ -1109,10 +1277,9 @@ body[data-theme="muted-lila"] .glass {
 .link-panel-inline .empty-state.error {
   color: var(--text);
   text-align: left;
-  padding: 12px 14px;
+  padding: 14px 18px;
   margin: 8px 0;
   border-radius: var(--radius-sm);
-  border-left: 3px solid var(--woc);
   background: rgba(232, 93, 93, 0.1); /* WebKit < 16.2: no color-mix() */
   background: color-mix(in srgb, var(--woc) 10%, transparent);
 }
@@ -1137,38 +1304,54 @@ body[data-theme="muted-lila"] .glass {
 }
 
 .verse {
-  margin: 0 0 0.55em;
-  padding: 2px 6px;
-  border-radius: 8px;
-  transition: background 0.12s var(--ease);
+  margin: 0 0 0.5em;
+  padding: 2px 10px;
+  border-radius: 14px;
+  transition: background 0.12s var(--ease), box-shadow 0.12s var(--ease);
+  overflow-wrap: break-word; /* the longest words at the largest sizes */
+  orphans: 2;
+  widows: 2;
 }
 
-.verse.first-verse {
-  font-size: 1.08em;
-  margin-top: 0.2em;
-}
-
+/* The chosen verse: a soft fill with a fine line around it, as on the iPhone */
 .verse.selected,
 .verse.temp-select {
-  outline: 2px solid var(--sel-outline);
-  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--sel-outline);
+}
+.verse.selected:not([class*="hl-"]),
+.verse.temp-select:not([class*="hl-"]) {
   background: var(--accent-soft);
 }
-
-.verse-num {
-  font-weight: 700;
-  font-size: 0.78em;
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-  margin-right: 0.4em;
-  user-select: none;
-  vertical-align: super;
+/* On a highlighted verse the colour stays and the line alone says it is the chosen one */
+.verse.selected[class*="hl-"] {
+  box-shadow: 0 0 0 1.5px var(--link);
 }
 
+/* A small raised number: it marks the verse, it is not a link. The padding is only there to make
+   it easier to hit; the same margin takes it back. */
+.verse-num {
+  position: relative;
+  top: -0.42em;
+  font-weight: 650;
+  font-size: max(11px, 0.64em);
+  line-height: 0;
+  color: var(--link);
+  cursor: pointer;
+  padding: 0.7em 0.4em;
+  margin: 0 -0.05em 0 -0.4em;
+  user-select: none;
+  -webkit-user-select: none;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.verse-num:hover {
+  color: var(--heading);
+}
+
+/* Over the raised number: WebKit takes its box a few px to the right of where it draws it, and it
+   would answer for a short first word («Y», «E») */
 .verse-body {
-  /* body not underlined */
+  position: relative;
 }
 
 /* ISS-33: words are tappable — pointer + a light hover tint (distinct from the hl-* marks). */
@@ -1191,17 +1374,20 @@ body[data-theme="muted-lila"] .glass {
    its selection box, centred as the modules set them; psalm titles and parallel passages
    («(1 Cr. 1.1–4)») lighter. */
 .vtitles {
-  margin: 1.1em 0 0.4em;
-  padding: 0 6px;
+  margin: 1.4em 0 0.5em;
+  padding: 0 10px;
+  break-inside: avoid;
+  break-after: avoid;
 }
-.vtitles:first-child {
+.vtitles:first-child,
+.ch-open + .vtitles {
   margin-top: 0.25em;
 }
 .vtitle {
   display: block;
   text-align: center;
   font-weight: 700;
-  font-size: 0.98em;
+  font-size: 1.06em;
   line-height: 1.35;
   color: var(--heading);
 }
@@ -1240,6 +1426,10 @@ body[data-theme="muted-lila"] .glass {
 .parallel-table .vtitle.next {
   margin: 0.4em 0 0;
 }
+/* A highlight covers the whole cell: its title reads like the verse */
+.parallel-table td[class*="hl-"] .vtitle {
+  color: var(--text);
+}
 
 /* ISS-20: grammar codes of Strong-tagged Bibles (RVR1960+, LBLA+…) are not reading text. */
 .morph {
@@ -1248,10 +1438,12 @@ body[data-theme="muted-lila"] .glass {
 
 /* Footnote markers: small and quiet; never part of a tapped word. */
 sup.fn {
-  font-size: 0.65em;
+  position: relative;
+  top: -0.5em;
+  font-size: max(9px, 0.58em);
   line-height: 0;
   color: var(--text-muted);
-  vertical-align: super;
+  vertical-align: baseline;
 }
 
 .woc {
@@ -1267,6 +1459,11 @@ sup.fn {
 .hl-violet { background: var(--hl-violet); }
 .hl-peach { background: var(--hl-peach); }
 
+[class*="hl-"] .verse-num,
+[class*="hl-"] sup.fn {
+  color: var(--text);
+}
+
 .mark-underline {
   text-decoration: underline;
   text-decoration-color: var(--hl-underline);
@@ -1279,49 +1476,176 @@ sup.fn {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0 6px;
+  table-layout: fixed; /* the Bibles share the width, whatever their longest word */
   font-size: 15px;
+  font-size: var(--par-size);
+  --par-size: calc(var(--read-size, 17px) - 2px);
+  --bibles: 3;
+  --cell-pad: 14px;
+  --word: 6; /* em a column needs: the short words whole, the long ones with a hyphen */
+}
+html[data-read-font="opendyslexic"] .parallel-table {
+  --word: 7.6;
+}
+.parallel-table[data-bibles="2"] {
+  --bibles: 2;
+}
+.parallel-table[data-bibles="1"] {
+  --bibles: 1;
+}
+/* The text follows the chosen size as far as the columns can hold it, and long words take a hyphen
+   only where they would not fit whole. (Older WebKit, without container units, keeps the chosen
+   size and breaks the few words that do not fit.) */
+@supports (width: 1cqw) {
+  .reader-pane[data-page="wide"] #bible-content {
+    container-type: inline-size;
+  }
+  .parallel-table {
+    --par-size: min(
+      calc(var(--read-size, 17px) - 2px),
+      calc((100cqw - 14px - 2 * var(--cell-pad) * var(--bibles)) / (1.6 + var(--word) * var(--bibles)))
+    );
+  }
+  .parallel-table td.verse {
+    -webkit-hyphens: var(--hyphens, manual);
+    hyphens: var(--hyphens, manual);
+    -webkit-hyphenate-limit-before: var(--before, 8);
+    -webkit-hyphenate-limit-after: var(--after, 5);
+  }
+  /* First only the very long words («maravillosa-mente», 13 letters or more), then from 9 letters.
+     em = the chosen text size; OpenDyslexic is much wider than the rest. */
+  @container (max-width: 32em) {
+    .parallel-table[data-bibles="3"] {
+      --hyphens: auto;
+    }
+  }
+  @container (max-width: 27em) {
+    .parallel-table[data-bibles="3"] {
+      --before: 5;
+      --after: 4;
+    }
+  }
+  @container (max-width: 22em) {
+    .parallel-table[data-bibles="2"] {
+      --hyphens: auto;
+    }
+  }
+  @container (max-width: 20em) {
+    .parallel-table[data-bibles="2"] {
+      --before: 5;
+      --after: 4;
+    }
+  }
+  @container (max-width: 41em) {
+    html[data-read-font="opendyslexic"] .parallel-table[data-bibles="3"] {
+      --hyphens: auto;
+    }
+  }
+  @container (max-width: 36em) {
+    html[data-read-font="opendyslexic"] .parallel-table[data-bibles="3"] {
+      --before: 5;
+      --after: 4;
+    }
+  }
+  @container (max-width: 29em) {
+    html[data-read-font="opendyslexic"] .parallel-table[data-bibles="2"] {
+      --hyphens: auto;
+    }
+  }
+  @container (max-width: 25em) {
+    html[data-read-font="opendyslexic"] .parallel-table[data-bibles="2"] {
+      --before: 5;
+      --after: 4;
+    }
+  }
 }
 
+/* The Bibles' names: one opaque bar, the verses pass under it */
 .parallel-table th {
   text-align: left;
   font-size: 12px;
   font-weight: 650;
   color: var(--heading);
-  padding: 4px 10px 8px;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  padding: 7px var(--cell-pad);
+  border: var(--border);
+  border-width: 1px 0;
   position: sticky;
-  top: 0;
-  background: var(--reader-bg);
-  backdrop-filter: blur(12px);
+  top: -4px; /* over the pane's own padding: no slice of text above the bar */
+  z-index: 1;
+  background-color: var(--bg-base);
+  background-image: linear-gradient(var(--glass-strong), var(--glass-strong));
+}
+.parallel-table th:first-child {
+  width: calc(var(--par-size) * 1.6 + 14px); /* «176» on one line */
+  padding: 7px 6px;
+  text-align: center;
+  border-left-width: 1px;
+  border-radius: 999px 0 0 999px;
+}
+.parallel-table th:last-child {
+  border-right-width: 1px;
+  border-radius: 0 999px 999px 0;
+}
+body[data-theme="frosted-glass"] .parallel-table th {
+  background: var(--bg-solid);
 }
 
+/* A verse in several Bibles is one band: round at its two ends, straight between columns */
 .parallel-table td {
   vertical-align: top;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 8px var(--cell-pad);
+  border: 1px solid transparent;
+  border-width: 1px 0;
+  border-radius: 0;
+  overflow-wrap: break-word;
+}
+.parallel-table td.vnum + td {
+  border-left-width: 1px;
+  border-radius: 14px 0 0 14px;
+}
+.parallel-table td:last-child {
+  border-right-width: 1px;
+  border-radius: 0 14px 14px 0;
+}
+.parallel-table td.vnum + td:last-child {
+  border-radius: 14px;
+}
+.parallel-table td.verse.selected {
+  border-color: var(--sel-outline);
+  box-shadow: none;
+}
+.parallel-table td.verse.selected[class*="hl-"] {
+  border-color: var(--link);
 }
 
 .parallel-table td.vnum {
-  width: 2.2em;
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 0.85em;
-  text-decoration: underline;
+  white-space: nowrap;
+  padding: 8px 6px;
+  color: var(--link);
+  font-weight: 650;
+  font-size: 0.8em;
+  text-align: center;
   cursor: pointer;
+  font-variant-numeric: tabular-nums;
 }
-
-.parallel-table tr:hover td {
-  background: var(--accent-soft);
+/* The row under the pointer, unless it is the chosen verse or has a colour of its own */
+.parallel-table tr:hover td.verse:not(.selected):not([class*="hl-"]) {
+  background: var(--glass-soft);
 }
 
 /* —— Study chrome + main study view —— */
 .study-chrome {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
-  padding: 0 18px 10px;
+  padding: 0 16px 12px;
   flex-shrink: 0;
+}
+/* The module's button keeps a readable width; the rest of the row sits beside it */
+.study-chrome > .picker-btn {
+  flex: 1 1 260px;
+  width: auto;
 }
 
 .ws-view {
@@ -1331,26 +1655,17 @@ sup.fn {
   flex-direction: column;
 }
 
-.study-content-main {
-  flex: 1;
-  padding: 4px 22px 28px;
-  font-size: 15px;
-}
-
+/* What is being shown and where it comes from: a quiet line over the text */
 .study-banner {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--heading);
-  border-bottom: 2px solid var(--accent);
-  display: inline-block;
-  margin: 4px 0 14px;
-  padding-bottom: 3px;
-}
-
-.study-banner.sub {
-  margin-top: 22px;
+  display: block;
+  margin: 4px 0 12px;
   font-size: 12px;
-  opacity: 0.95;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.study-banner.sub {
+  margin: 28px 0 8px;
 }
 
 .sync-bar {
@@ -1358,12 +1673,19 @@ sup.fn {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--glass-soft);
-  border: var(--border);
+  margin: 0 0 20px;
   font-size: 13px;
+}
+/* Léxico: a code the card above already shows is not said twice (strongBarHtml marks it) */
+.sync-bar.in-card,
+.sync-bar .in-card {
+  display: none;
+}
+.sync-main {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
 /* ISS-04: «Strong:» main codes vs «Relacionados:» (neighbours, other candidates). */
@@ -1372,8 +1694,11 @@ sup.fn {
   font-weight: 600;
 }
 
-.sync-label-secondary {
+.sync-main + .sync-label-secondary {
   margin-left: 8px;
+}
+.sync-main.in-card + .sync-label-secondary {
+  margin-left: 0;
 }
 
 .chip-strong.chip-secondary {
@@ -1393,33 +1718,30 @@ sup.fn {
 
 /* —— Lexicon interlinear card (original ‖ Spanish) —— */
 .lex-card {
-  margin: 0 0 16px;
-  padding: 14px 16px;
+  margin: 0 0 22px;
+  padding: 20px 24px 22px;
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--accent) 12%, var(--glass-soft));
-  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
-  box-shadow: var(--shadow);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--sel-outline) inset;
 }
 .lex-card-loc {
   font-size: 12px;
   font-weight: 650;
   color: var(--text-dim);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 .lex-badge {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
   border-radius: 999px;
-  background: var(--accent-soft);
+  background: var(--glass-soft);
   color: var(--heading);
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border: var(--border);
 }
 .lex-card-pair {
   display: grid;
@@ -1428,16 +1750,16 @@ sup.fn {
   align-items: start;
 }
 .lex-col-label {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 .lex-original {
   font-size: clamp(1.25rem, 2.2vw, 1.85rem);
   font-weight: 650;
-  color: var(--accent);
+  color: var(--link);
   line-height: 1.25;
   word-break: break-word;
   font-family: "Libertinus Griego Hebreo", "Times New Roman", "Noto Serif Hebrew", "Noto Serif", serif;
@@ -1478,8 +1800,8 @@ sup.fn {
    heading line with a rule above it; the author stays bold, the work italic. */
 .sec-title {
   display: block;
-  margin: 16px 0 4px;
-  padding-top: 8px;
+  margin: 20px 0 6px;
+  padding-top: 14px;
   border-top: var(--border);
   font-weight: 700;
   color: var(--heading);
@@ -1497,9 +1819,9 @@ sup.fn {
 
 /* «ES»: the Strong's dictionary's Reina-Valera renderings, set apart under the pair. */
 .lex-es-row {
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
   background: var(--glass-soft);
   border: var(--border);
   display: flex;
@@ -1513,10 +1835,10 @@ sup.fn {
 }
 .lex-es-label {
   flex: none;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--link);
 }
 .lex-es-val {
   font-size: 1rem;
@@ -1534,15 +1856,16 @@ sup.fn {
   color: var(--text-muted);
 }
 .lex-strong-row {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 .lex-strong-btn {
-  font-size: 1.1rem !important;
+  font-size: 15px !important;
   font-weight: 700 !important;
-  padding: 6px 12px !important;
+  padding: 7px 20px !important;
+  background: var(--glass-soft);
 }
 .lex-chips-block {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 .lex-chips {
   display: flex;
@@ -1557,12 +1880,12 @@ sup.fn {
   background: var(--glass);
   border: var(--border);
   border-radius: 999px;
-  padding: 5px 10px;
+  padding: 5px 14px;
   cursor: default;
 }
 button.lex-chip {
   cursor: pointer;
-  color: var(--accent);
+  color: var(--link);
 }
 button.lex-chip:hover {
   background: var(--accent-soft);
@@ -1584,7 +1907,7 @@ button.lex-chip:hover {
 .ctx-il-orig {
   font-size: 1.35rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--link);
   font-family: "Libertinus Griego Hebreo", "Times New Roman", "Noto Serif Hebrew", serif;
 }
 .ctx-il-sep {
@@ -1608,17 +1931,15 @@ button.lex-chip:hover {
   flex-wrap: wrap;
   gap: 6px;
   margin: 0 0 12px;
-  max-height: 160px;
-  overflow: auto;
 }
 .il-unit {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-width: 52px;
-  padding: 6px 8px;
-  border-radius: 10px;
+  min-width: 56px;
+  padding: 7px 16px;
+  border-radius: 999px;
   border: var(--border);
   background: var(--glass-soft);
   color: var(--text);
@@ -1633,7 +1954,7 @@ button.lex-chip:hover {
 .il-unit .il-o {
   font-size: 14px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--link);
   font-family: "Libertinus Griego Hebreo", "Times New Roman", "Noto Serif Hebrew", serif;
   line-height: 1.2;
 }
@@ -1656,52 +1977,35 @@ button.lex-chip:hover {
 
 /* —— Context / Enlaces pane —— */
 .context-pane {
-  padding: 14px 12px 14px;
+  padding: 16px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 
 .context-pane .context-header {
   flex-shrink: 0;
 }
 
+.context-header {
+  padding: 0 4px 10px;
+}
 .context-header h2 {
-  margin: 0 0 4px;
-  font-size: 14px;
+  margin: 0;
+  font-size: 15px;
   font-weight: 700;
   color: var(--heading);
 }
 
 .hint-mini {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
   line-height: 1.4;
-  margin: 0 0 10px;
-}
-
-.analysis-query {
-  font-size: 12.5px;
-  padding: 8px 10px;
-  margin-bottom: 8px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  border: var(--border);
-  color: var(--text);
-}
-
-.analysis-query .aq-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-right: 6px;
+  margin: 2px 0 0;
 }
 
 .glass-btn.subtle {
-  opacity: 0.85;
-  font-size: 12px;
+  color: var(--text-dim);
+  background: transparent;
 }
 
 .glass-btn:disabled {
@@ -1714,13 +2018,24 @@ button.lex-chip:hover {
   overflow: auto;
   min-height: 0;
   margin-bottom: 10px;
+  padding: 0 4px; /* cards, chips and headings share the pane title's left edge */
+}
+.link-panel-inline .empty-state.soft {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 .ctx-word-title {
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   color: var(--heading);
-  margin-bottom: 8px;
+  margin: 2px 0 10px;
+  overflow-wrap: anywhere;
 }
 
 .ctx-row {
@@ -1732,49 +2047,55 @@ button.lex-chip:hover {
 }
 
 .ctx-section-title {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-muted);
-  margin: 12px 0 6px;
+  margin: 18px 0 8px;
 }
 
 .mini-entry {
-  padding: 8px 10px;
+  padding: 12px 16px 13px;
   border-radius: var(--radius-sm);
   background: var(--glass-soft);
-  border: var(--border);
-  margin-bottom: 6px;
+  border: 1px solid transparent;
+  margin-bottom: 8px;
   cursor: pointer;
-  transition: background 0.12s var(--ease);
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 
 .mini-entry:hover {
   background: var(--accent-soft);
+  border-color: var(--sel-outline);
 }
 
 .mini-meta {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
   color: var(--link);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .mini-body {
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--text-dim);
 }
 
 /* ISS-19: word tapped inside a commentary — answered here, the commentary keeps its place. */
 .cmt-word-card {
-  margin: 0 0 12px;
-  padding: 10px 12px;
+  margin: 0 0 14px;
+  padding: 14px 14px 16px;
   border-radius: var(--radius-sm);
-  background: var(--glass-soft);
-  border: var(--border);
-  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--sel-outline) inset;
+}
+/* On the card's own tint a second one would be too close to its text */
+.cmt-word-card .chip-strong {
+  background: var(--glass);
+}
+.cmt-word-card .glass-btn.subtle {
+  color: var(--text);
 }
 .cmt-word-entry {
   margin-top: 8px;
@@ -1787,6 +2108,7 @@ button.lex-chip:hover {
 }
 .cmt-word-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
@@ -1800,22 +2122,30 @@ button.lex-chip:hover {
 
 .context-actions {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.side-notes {
+/* The notes use the height that is left in the sidebar */
+.notes-block {
+  flex: 1;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+.notes-area.side-notes {
+  flex: 1;
   min-height: 80px;
-  max-height: 140px;
-  font-size: 12.5px;
+  resize: none;
+  font-size: 14px;
 }
 
 .heb-chip,
 .grk-chip {
   font-size: 13px;
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
   background: var(--glass-soft);
   border: var(--border);
 }
@@ -1830,31 +2160,48 @@ button.lex-chip:hover {
   min-width: 0;
 }
 
-/* ISS-18: ‹ v.16 › — step verse by verse while reading a commentary. */
+/* ISS-18: ‹ | v.16 | › — step verse by verse while reading a commentary (the same bar as
+   Capítulo and as the passage above). */
 .verse-stepper {
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  align-items: stretch;
+  height: 40px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--glass-soft);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  overflow: hidden;
 }
-/* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
-.verse-stepper .icon-btn:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+/* Devocional: «1 de enero» is wider than «v.16»; «Hoy» closes the bar. */
+.dev-stepper .verse-stepper-label {
+  min-width: 11em;
 }
-.verse-stepper .icon-btn:focus:not(:focus-visible) {
-  outline: none;
+.step-today {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--heading);
+  background: transparent;
+  border: 0;
+  border-left: var(--border);
+  padding: 0 18px 0 16px;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
 }
-.verse-stepper .icon-btn:disabled {
-  opacity: 0.4;
+.step-today:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.step-today:disabled {
+  opacity: 0.45;
   cursor: default;
 }
-/* Devocional: «1 de enero» is wider than «v.16»; «Hoy» sits after the arrows. */
-.dev-stepper .verse-stepper-label {
-  min-width: 8.5em;
-  text-align: center;
+/* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
+.step-today:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
-.dev-stepper .glass-btn {
-  margin-left: 4px;
+.step-today:focus:not(:focus-visible) {
+  outline: none;
 }
 /* Side pane: the other devotionals are buttons (whole card clickable). */
 .mini-entry.dev-other {
@@ -1866,59 +2213,112 @@ button.lex-chip:hover {
   cursor: pointer;
 }
 .verse-stepper-label {
-  min-width: 48px;
-  text-align: center;
+  min-width: 56px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: var(--border);
+  border-right: var(--border);
   font-size: 13px;
   font-weight: 700;
-  color: var(--heading);
+  color: var(--text);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-/* Verse text under the commentary banner, and the chapter-note fallback label (ISS-16). */
-.study-verse-text {
-  margin: -4px 0 12px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text-dim);
+.dev-stepper .verse-stepper-label + .step-btn + .step-today {
+  border-left: var(--border);
 }
-.study-fallback-note {
-  margin: 0 0 12px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  border-left: 3px solid var(--accent);
+/* The verse being commented, set apart from the commentary (ISS-18); the chapter-note label (ISS-16). */
+.study-verse-text {
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
   background: var(--accent-soft);
-  font-size: 13px;
+  font-size: 1.1em;
+  line-height: 1.55;
   color: var(--text);
 }
+.study-fallback-note {
+  margin: 0 0 18px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-soft);
+  border: var(--border);
+  font-size: 13px;
+  color: var(--text-dim);
+}
 
+/* Versículo · Capítulo · Libro: pills that switch on and off. The checkbox lies over the whole
+   pill, invisible, and still does the work (mouse, keyboard, VoiceOver). */
 .commentary-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 8px 12px;
-  font-size: 12px;
-  color: var(--text-dim);
+  gap: 6px;
 }
-
 .chk {
+  position: relative;
+  display: inline-flex;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chk input {
+  position: absolute;
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chk span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  user-select: none;
+  height: 36px;
+  padding: 0 18px;
+  border: var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: transparent;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.chk input:hover + span {
+  background: var(--glass-soft);
+  color: var(--text);
+}
+.chk input:checked + span {
+  background: var(--accent-soft);
+  color: var(--heading);
+  box-shadow: 0 0 0 1px var(--sel-outline) inset;
+}
+.chk input:focus + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .dict-search-row {
   display: flex;
-  gap: 6px;
-  padding: 0 12px 8px;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+}
+.dict-search-row .glass-input,
+.dict-search-row .glass-btn {
+  min-height: 40px;
 }
 
+/* The same comfortable column as the Bible, one size smaller */
 .study-content {
   flex: 1;
   overflow: auto;
-  padding: 4px 14px 18px;
-  font-size: 14px;
-  line-height: 1.55;
+  padding: 8px max(24px, calc(50% - 21em)) 48px;
+  font-size: 15px;
+  font-size: calc(var(--read-size, 17px) - 2px);
+  line-height: 1.62;
 }
 
 /* Same-query re-render: keep the current text, show a small spinner instead of blanking.
@@ -1954,26 +2354,34 @@ button.lex-chip:hover {
 }
 
 .study-entry {
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--glass-soft);
-  border: var(--border);
+  padding-bottom: 24px;
+}
+.study-entry + .study-entry {
+  padding-top: 22px;
+  border-top: var(--border);
+}
+
+/* A module's paragraph ends in a line break: a little air tells one from the next */
+.study-body .par {
+  display: block;
+  min-height: 0.5em;
+  line-height: 1em;
 }
 
 .study-entry .scope-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--link);
   margin-bottom: 6px;
 }
 
 .study-entry .topic {
+  font-size: 1.5em;
   font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   color: var(--heading);
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 /* Linked refs inside study / tooltips */
@@ -1984,7 +2392,7 @@ button.lex-chip:hover {
   color: var(--link);
   cursor: pointer;
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: 4px;
+  border-radius: 5px;
   padding: 0 2px;
   transition: background 0.12s var(--ease), box-shadow 0.12s var(--ease);
 }
@@ -2042,12 +2450,7 @@ button.lex-chip:hover {
   -webkit-backdrop-filter: blur(var(--blur-strong)) saturate(170%);
   border: var(--border);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
-  padding: 0 0 14px;
-}
-
-.soft-panel.compact {
-  width: min(400px, calc(100vw - 32px));
-  max-height: min(80vh, 720px);
+  padding: 0 0 18px;
 }
 
 .soft-panel.link-panel {
@@ -2058,7 +2461,8 @@ button.lex-chip:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px 8px;
+  gap: 10px;
+  padding: 16px 18px 10px;
   position: sticky;
   top: 0;
   background: inherit;
@@ -2097,48 +2501,75 @@ button.lex-chip:hover {
   border-color: var(--accent);
 }
 
+/* One line per place: the passage at the left, when at the right */
 .history-list {
-  padding: 4px 10px 12px;
+  padding: 2px 8px 0;
 }
 
 .history-item {
   width: 100%;
+  min-height: 36px;
   text-align: left;
   font: inherit;
   color: var(--text);
   background: transparent;
   border: none;
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: 999px;
+  padding: 6px 16px;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .history-item:hover {
   background: var(--accent-soft);
 }
+/* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
+.history-item:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.history-item:focus:not(:focus-visible) {
+  outline: none;
+}
 
 .history-item .h-title {
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .history-item .h-meta {
-  font-size: 11.5px;
+  flex-shrink: 0;
+  font-size: 12px;
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+#panel-history {
+  width: min(340px, calc(100vw - 32px));
 }
 
 .settings-body {
-  padding: 4px 16px 8px;
+  padding: 4px 18px 4px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+}
+.settings-body .field-label {
+  margin-bottom: -4px;
 }
 
 .path-row {
   display: flex;
+  gap: 8px;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -2151,8 +2582,8 @@ button.lex-chip:hover {
 
 .hint code {
   font-size: 11px;
-  padding: 1px 5px;
-  border-radius: 5px;
+  padding: 1px 8px;
+  border-radius: 999px;
   background: var(--glass-soft);
   border: var(--border);
 }
@@ -2162,135 +2593,342 @@ button.lex-chip:hover {
   color: var(--text-muted);
 }
 
-/* Always-visible theme row under titlebar */
-.theme-quickbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 10px 8px;
-  padding: 8px 10px;
-  border-radius: 14px;
-  flex-shrink: 0;
+/* —— Apariencia: text size, view, book look, font, theme (same order as the iPhone) —— */
+.soft-panel.appearance {
+  width: min(420px, calc(100vw - 32px));
 }
-
-.theme-quickbar-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-right: 4px;
+.ap-sec {
+  padding: 12px 18px 4px;
 }
-
-.theme-chip {
-  font: inherit;
+.ap-sec > .field-label {
+  margin: 0 0 8px;
+}
+.ap-hint {
+  margin: 10px 0 0;
   font-size: 12px;
-  font-weight: 650;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* A —●—— A, then the usual sizes in circles */
+.size-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.size-a {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-dim);
+}
+.size-a.big {
+  font-size: 22px;
+}
+.size-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.size-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  /* --fill: how far along the slider is (set by app.v7.js) */
+  background: linear-gradient(to right, var(--accent) var(--fill, 15%), var(--track) var(--fill, 15%));
+}
+.size-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+/* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
+.size-range:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+.size-range:focus:not(:focus-visible) {
+  outline: none;
+}
+.size-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Choices: a circle when the label fits, else a pill as wide as its words */
+.size-dot,
+.ap-pill,
+.font-card {
+  font: inherit;
   color: var(--text);
   background: var(--glass-soft);
   border: var(--border);
   border-radius: 999px;
-  padding: 6px 12px;
+  height: 36px;
   cursor: pointer;
-  transition: background 0.18s var(--ease), outline 0.18s var(--ease);
+  transition: background 0.15s var(--ease), color 0.15s var(--ease), box-shadow 0.15s var(--ease);
 }
-
-.theme-chip:hover {
-  background: var(--accent-soft);
+.size-dot {
+  width: 36px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-
-.theme-chip.active {
-  outline: 2px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--heading);
-}
-
-.theme-chip-new {
-  border-color: rgba(185, 163, 201, 0.55);
-  box-shadow: 0 0 0 1px rgba(185, 163, 201, 0.2);
-}
-
-.theme-panel-hint {
-  margin: 0 16px 8px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--text-dim);
-}
-
-.theme-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.ap-pills,
+.font-grid {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 8px 16px 16px;
-  /* Always allow scrolling so themes 6–7 are reachable */
-  max-height: min(56vh, 480px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+}
+.ap-pill {
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.size-dot:hover,
+.ap-pill:hover,
+.font-card:hover {
+  background: var(--accent-soft);
+}
+.size-dot[aria-pressed="true"],
+.ap-pill[aria-pressed="true"],
+.font-card.active {
+  color: var(--heading);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1.5px var(--accent) inset;
+}
+/* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
+.size-dot:focus,
+.ap-pill:focus,
+.look-card:focus,
+.theme-card:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.size-dot:focus:not(:focus-visible),
+.ap-pill:focus:not(:focus-visible),
+.look-card:focus:not(:focus-visible),
+.theme-card:focus:not(:focus-visible) {
+  outline: none;
 }
 
-.theme-card {
+/* The four looks as small open books, painted with the theme in use */
+.look-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.look-card {
+  font: inherit;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  border: var(--border);
-  border-radius: 12px;
-  padding: 12px 10px;
+  gap: 6px;
+  padding: 0;
+  color: var(--text-dim);
+  background: transparent;
+  border: 0;
+  border-radius: 18px;
   cursor: pointer;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 600;
-  background: var(--glass-soft);
+}
+.look-pic {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 62px;
+  padding: 9px 9px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg-solid, var(--bg-base));
+  box-shadow: 0 0 0 1px var(--chip-border) inset;
+  transition: box-shadow 0.15s var(--ease);
+}
+.look-page {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 0;
+}
+.look-page i {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  opacity: 0.32;
+}
+.look-page i:last-child {
+  width: 70%;
+  align-self: flex-start;
+}
+.look-page b {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 13px;
   color: var(--text);
 }
-
-.theme-card .theme-swatch {
-  width: 100%;
-  height: 28px;
+.look-pic.papel {
+  background: var(--table);
+}
+.look-pic.papel .look-page {
+  background: var(--paper);
+  box-shadow: 0 1px 4px rgba(var(--shade), 0.18);
+}
+.look-pic.papel .look-page:first-child {
+  border-radius: 5px 0 0 5px;
+  background-image: linear-gradient(to left, rgba(var(--shade), 0.2), rgba(var(--shade), 0) 40%);
+}
+.look-pic.papel .look-page:last-child {
+  border-radius: 0 5px 5px 0;
+  background-image: linear-gradient(to right, rgba(var(--shade), 0.2), rgba(var(--shade), 0) 40%);
+}
+.look-pic.cristal {
+  gap: 4px;
+  background:
+    radial-gradient(70% 90% at 12% 10%, var(--glow-1), transparent 75%),
+    radial-gradient(70% 90% at 88% 20%, var(--glow-2), transparent 75%),
+    radial-gradient(80% 90% at 55% 100%, var(--glow-3), transparent 75%),
+    var(--bg-solid, var(--bg-base));
+}
+.look-pic.cristal .look-page {
   border-radius: 8px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: linear-gradient(135deg, #1a1a1e 0%, #3a3a42 100%);
+  background: var(--pane);
+  box-shadow: 0 0 0 1px var(--pane-edge) inset;
+}
+.look-pic.cristal .look-page b,
+.look-pic.imprenta .look-page b {
+  font-weight: 800;
+  color: var(--link);
+}
+.look-pic.imprenta .look-page:first-child::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 0;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+.look-pic.imprenta .look-page b {
+  align-self: flex-start;
+}
+.look-card:hover .look-pic {
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.look-card[aria-pressed="true"] .look-pic {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.look-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.look-card[aria-pressed="true"] .look-name {
+  color: var(--heading);
 }
 
+/* Themes: a circle of its paper with its ink, the name under it */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px 6px;
+}
+.theme-card {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: var(--text-dim);
+  background: transparent;
+  border: 0;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.theme-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35) inset;
+  transition: box-shadow 0.15s var(--ease);
+}
 .theme-card[data-theme="true-dark"] .theme-swatch {
-  background: linear-gradient(135deg, #000 0%, #1c1c20 100%);
+  background: linear-gradient(135deg, #000000, #1c1c20);
+  color: #f2f2f7;
 }
 .theme-card[data-theme="plain-white"] .theme-swatch {
-  background: linear-gradient(135deg, #e8eaf0 0%, #fff 100%);
+  background: linear-gradient(135deg, #e8eaf0, #ffffff 60%);
+  color: #1c1c1e;
 }
 .theme-card[data-theme="warm-paper"] .theme-swatch {
-  background: linear-gradient(135deg, #ebe2d4 0%, #f4ede4 45%, #faf6f0 100%);
+  background: linear-gradient(135deg, #ebe2d4, #faf6f0 60%);
+  color: #33291f;
 }
 .theme-card[data-theme="high-contrast"] .theme-swatch {
-  background: linear-gradient(135deg, #ffffff 0%, #000000 100%);
+  background: #ffffff;
+  color: #000000;
+  font-weight: 800;
 }
 .theme-card[data-theme="pastel-green"] .theme-swatch {
-  background: linear-gradient(135deg, #c5dfcb 0%, #ecfaf0 100%);
+  background: linear-gradient(135deg, #c5dfcb, #f5fcf7 70%);
+  color: #1a2e22;
 }
 .theme-card[data-theme="pastel-yellow"] .theme-swatch {
-  background: linear-gradient(135deg, #ebe0b8 0%, #fffadc 100%);
+  background: linear-gradient(135deg, #ebe0b8, #fcf7e6 70%);
+  color: #2c2610;
 }
 .theme-card[data-theme="light-blue"] .theme-swatch {
-  background: linear-gradient(135deg, #c0d6ee 0%, #ecf5ff 100%);
+  background: linear-gradient(135deg, #c0d6ee, #f2f7ff 70%);
+  color: #142536;
 }
 .theme-card[data-theme="frosted-glass"] .theme-swatch {
-  background: linear-gradient(135deg, #0a1628 0%, #1b3a5c 55%, #b9a3c9 100%);
+  background: linear-gradient(135deg, #0a1628, #1b3a5c 55%, #b9a3c9);
+  color: #f5f7fc;
 }
 .theme-card[data-theme="muted-lila"] .theme-swatch {
-  background: linear-gradient(135deg, #d4c8e0 0%, #b9a3c9 50%, #f4ecfa 100%);
+  background: linear-gradient(135deg, #d4c8e0, #f7f2fc 70%);
+  color: #2a2234;
 }
-
 .theme-card-label {
-  line-height: 1.2;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
 }
-
-.theme-card:hover,
+.theme-card:hover .theme-swatch {
+  box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35) inset, 0 0 0 2px var(--accent-soft);
+}
+.theme-card.active .theme-swatch {
+  box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35) inset, 0 0 0 2px var(--bg-solid, var(--bg-base)), 0 0 0 4px var(--accent);
+}
 .theme-card.active {
-  outline: 2px solid var(--accent);
-  background: var(--accent-soft);
+  color: var(--heading);
 }
-
 
 .link-panel-body {
   padding: 4px 16px 8px;
@@ -2311,8 +2949,8 @@ button.lex-chip:hover {
   position: fixed;
   z-index: 60;
   max-width: min(360px, 80vw);
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 14px 18px;
+  border-radius: 22px;
   background: var(--glass-strong);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -2346,7 +2984,7 @@ button.lex-chip:hover {
 .tooltip .tip-orig {
   font-family: "Libertinus Griego Hebreo", "Times New Roman", "Noto Serif Hebrew", "Noto Serif", serif;
   font-size: 1.15em;
-  color: var(--accent);
+  color: var(--link);
 }
 
 .tip-muted {
@@ -2369,7 +3007,7 @@ button.lex-chip:hover {
   color: var(--text-dim);
 }
 .passage-fallback {
-  padding: 4px 8px;
+  padding: 6px 14px;
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--text);
@@ -2392,7 +3030,7 @@ button.lex-chip:hover {
 .passage-bible {
   font-size: 11px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--link);
   flex-shrink: 0;
 }
 
@@ -2408,7 +3046,7 @@ button.lex-chip:hover {
 .passage-vnum {
   font-weight: 700;
   font-size: 0.78em;
-  color: var(--accent);
+  color: var(--link);
   margin-right: 0.35em;
   vertical-align: super;
 }
@@ -2425,9 +3063,9 @@ button.lex-chip:hover {
 .ctx-menu {
   position: fixed;
   z-index: 70;
-  min-width: 180px;
+  min-width: 200px;
   padding: 6px;
-  border-radius: 14px;
+  border-radius: 22px;
   background: var(--glass-strong);
   backdrop-filter: blur(24px) saturate(170%);
   -webkit-backdrop-filter: blur(24px) saturate(170%);
@@ -2440,12 +3078,14 @@ button.lex-chip:hover {
 
 .ctx-menu button {
   font: inherit;
+  font-size: 13px;
+  font-weight: 550;
   text-align: left;
   color: var(--text);
   background: transparent;
   border: none;
-  border-radius: 8px;
-  padding: 9px 12px;
+  border-radius: 999px;
+  padding: 8px 16px;
   cursor: pointer;
 }
 
@@ -2456,28 +3096,26 @@ button.lex-chip:hover {
 .ctx-sep {
   height: 1px;
   background: color-mix(in srgb, var(--text) 12%, transparent);
-  margin: 4px 6px;
+  margin: 4px 14px;
 }
 
 .ctx-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-muted);
-  padding: 6px 12px 2px;
+  padding: 6px 16px 2px;
 }
 
 .hl-chips {
   display: flex;
-  gap: 6px;
-  padding: 4px 10px 8px;
+  gap: 8px;
+  padding: 6px 16px 8px;
 }
 
 .hl-chip {
-  width: 22px !important;
-  height: 22px !important;
-  min-width: 22px;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px;
   padding: 0 !important;
   border-radius: 50% !important;
   border: 2px solid var(--chip-border) !important;
@@ -2494,16 +3132,25 @@ button.lex-chip:hover {
 /* Scrollbars */
 .bible-content::-webkit-scrollbar,
 .study-content::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar,
+.books-body::-webkit-scrollbar,
 .soft-panel::-webkit-scrollbar {
   width: 9px;
 }
 .bible-content::-webkit-scrollbar-thumb,
 .study-content::-webkit-scrollbar-thumb,
+.sidebar::-webkit-scrollbar-thumb,
+.books-body::-webkit-scrollbar-thumb,
 .soft-panel::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--text) 22%, transparent);
   border-radius: 9px;
   border: 2px solid transparent;
   background-clip: content-box;
+}
+.sidebar::-webkit-scrollbar-track,
+.books-body::-webkit-scrollbar-track,
+.soft-panel::-webkit-scrollbar-track {
+  margin: 16px 0; /* the bar stays out of the round corners */
 }
 
 /* Notes */
@@ -2512,32 +3159,53 @@ button.lex-chip:hover {
   min-height: 180px;
   resize: vertical;
   font: inherit;
-  line-height: 1.5;
-  padding: 10px 12px;
+  line-height: 1.55;
+  padding: 14px 16px;
   color: var(--text);
   background: var(--glass-soft);
   border: var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
+  outline: none;
+}
+.notes-area:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.notes-area::placeholder,
+.glass-input::placeholder {
+  color: var(--text-muted);
 }
 
 /* Responsive */
-@media (max-width: 1100px) {
-  .main-layout {
-    grid-template-columns: 210px 1fr 300px;
+/* The smallest window is 900 × 600: still three columns (.main-layout), with smaller controls */
+@media (max-width: 1235px) {
+  .sidebar .step-btn {
+    width: 30px; /* «119» still fits between the arrows */
   }
-}
-
-@media (max-width: 900px) {
-  .main-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto;
+  .sidebar .verse-tile {
+    width: 56px;
   }
-  .sidebar {
-    max-height: 200px;
-    overflow: auto;
+  .book-pick .testament-badge {
+    display: none; /* room for «Deuteronomio»; the list it opens says AT / NT */
   }
-  .study-pane {
-    max-height: 280px;
+  .sidebar .book-pick .pk-main {
+    font-size: 13.5px; /* «2 Tesalonicenses» fits whole */
+  }
+  .pb-step {
+    width: 36px;
+  }
+  .pb-main {
+    padding: 0 14px;
+  }
+  /* Comentario: the verse stepper beside its module, not in a row of its own */
+  .study-chrome[data-ws="comentario"] > .picker-btn {
+    flex-basis: 200px;
+  }
+  .reader-pane[data-page="book"][data-look] .book-bar {
+    display: none; /* no room beside «Quedan 25 págs. en el capítulo»; the percent stays */
+  }
+  .parallel-table {
+    --cell-pad: 8px;
   }
 }
 
@@ -2724,8 +3392,7 @@ html[data-read-font="lexend"] {
 .link-panel-body,
 .crossrefs-list,
 .tooltip,
-.notes-area,
-.font-preview {
+.notes-area {
   font-family: var(--font-read, var(--font));
 }
 /* Spanish lines that are serif by default follow the chosen reading font. */
@@ -2738,43 +3405,13 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
   max-width: 124px;
 }
 
-.font-section {
-  border-top: var(--border);
-  padding: 12px 16px 0;
-}
-.font-section .field-label {
-  margin: 0 0 4px;
-}
-.font-section .theme-panel-hint {
-  margin: 0 0 8px;
-}
-.font-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
+/* Font pills: each name drawn in its own font */
 .font-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  border: var(--border);
-  border-radius: 12px;
-  padding: 8px 12px;
-  cursor: pointer;
-  text-align: left;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  background: var(--glass-soft);
-  color: var(--text);
+  padding: 0 16px;
 }
 .font-card .font-sample {
-  flex: none;
-  width: 32px;
-  text-align: center;
-  font-size: 20px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1;
 }
 .font-card[data-font="googlesans"] .font-sample {
@@ -2798,70 +3435,46 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 .font-card[data-font="lexend"] .font-sample {
   font-family: "Lexend", var(--font);
 }
-/* Same look as .theme-card's 2px outline, but as a shadow so the focus rule below can't hide it. */
-.font-card:hover,
-.font-card.active {
-  box-shadow: 0 0 0 2px var(--accent);
-  background: var(--accent-soft);
-}
 /* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
 .font-card:focus {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 .font-card:focus:not(:focus-visible) {
   outline: none;
 }
-.font-preview-orig {
-  margin: 8px 0 0;
-  font-family: "Libertinus Griego Hebreo", var(--font);
-  font-size: 17px; /* = .bible-content: Greek/Hebrew at real reading size */
-  color: var(--text-dim);
-}
-.font-preview-orig .font-preview-note {
-  font-family: var(--font);
-  font-size: 12px;
-}
-.font-preview {
-  margin: 12px 0 0;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--glass-soft);
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text);
-}
-
 /* Strong bridge (amó → AMOR): the article of the concept, labelled as related. */
 .match-note {
-  margin-left: 8px;
-  padding: 0 8px;
-  border-radius: 999px;
-  border: var(--border);
+  margin-left: 6px;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text-dim);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
   white-space: nowrap;
-  vertical-align: middle;
 }
 
 /* —— Diccionario: e-Sword style topic index (user choice 2026-11-11) —— */
 #view-study.has-index {
   flex-direction: row;
 }
+#view-study.has-index {
+  --index-w: clamp(168px, 30%, 248px);
+}
+/* Percentages here count the index too: take its width off before centring the column */
 #view-study.has-index > .study-content {
   min-width: 0;
+  padding-left: max(28px, calc((100% - var(--index-w)) / 2 - 21em));
+  padding-right: max(28px, calc((100% - var(--index-w)) / 2 - 21em));
 }
 .dict-index {
-  flex: 0 0 clamp(168px, 30%, 248px);
+  flex: 0 0 var(--index-w);
   /* A flex item without overflow would grow to its longest topic (min-width: auto). */
   min-width: 0;
   min-height: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 0 8px 0 12px;
+  padding: 0 8px 0 14px;
   border-right: var(--border);
   font-size: 13px;
   line-height: 1.3;
@@ -2871,11 +3484,9 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 }
 .dict-index-head {
   flex: none;
-  padding: 8px;
-  font-size: 11px;
+  padding: 6px 12px 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .dict-index-scroll {
@@ -2892,10 +3503,10 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 .dict-index-row {
   display: block;
   width: 100%;
-  min-height: 28px;
-  padding: 4px 8px;
+  min-height: 30px;
+  padding: 6px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: none;
   color: var(--text);
   font: inherit;
@@ -2910,7 +3521,7 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 }
 .dict-index-row.focus {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--link);
 }
 .dict-index-row[aria-selected="true"] {
   background: var(--accent-soft);
@@ -2936,15 +3547,15 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 .dict-index-jumps {
   flex: none;
   display: flex;
-  gap: 8px;
-  padding: 0 8px 8px;
+  gap: 6px;
+  padding: 0 12px 10px;
 }
 .dict-index-jump {
-  flex: 1;
-  min-height: 28px;
-  padding: 4px 8px;
+  min-height: 30px;
+  padding: 4px 16px;
+  font-weight: 600;
   border: var(--border);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--glass-soft);
   color: var(--text);
   font: inherit;
@@ -2965,9 +3576,9 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 }
 .dict-index-marker {
   margin: 2px 0;
-  padding: 2px 8px;
+  padding: 4px 12px;
   border-top: 1px dashed var(--accent);
-  color: var(--accent);
+  color: var(--link);
   font-size: 12px;
   font-style: italic;
   white-space: nowrap;
@@ -2976,11 +3587,10 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 }
 .dict-index-more {
   display: block;
-  width: 100%;
-  margin: 4px 0;
-  padding: 4px 8px;
+  margin: 6px auto;
+  padding: 6px 16px;
   border: var(--border);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--glass-soft);
   color: var(--text-dim);
   font: inherit;
@@ -2996,7 +3606,7 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
   outline: none;
 }
 .dict-browse-bar {
-  margin: 4px 0 12px;
+  margin: 4px 0 18px;
 }
 @media (max-width: 1100px) {
   #view-study.has-index {
@@ -3049,6 +3659,7 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
   background: var(--accent-soft);
 }
 .picker-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
@@ -3091,6 +3702,7 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 
 /* Libro: the bigger tile, with its testament badge */
 .picker-btn.book-pick {
+  gap: 6px;
   min-height: 48px;
 }
 .book-pick .pk-main {
@@ -3100,8 +3712,7 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 }
 .testament-badge {
   flex-shrink: 0;
-  min-width: 28px;
-  padding: 2px 8px;
+  padding: 2px 6px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
@@ -3143,6 +3754,7 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 .step-value {
   flex: 1;
   min-width: 0;
+  padding: 0;
   font-size: 15px;
   font-weight: 700;
   color: var(--text);
@@ -3241,8 +3853,9 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
 }
 
 .btn-with-icon {
+  align-self: flex-start; /* as wide as its word, not as the sidebar */
   border-radius: 999px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -3267,9 +3880,25 @@ html[data-read-font="opendyslexic"] .il-unit .il-s {
   display: none; /* a dropdown closes with a click outside or Esc */
 }
 .soft-panel.anchored .soft-panel-header {
-  padding: 10px 12px 4px;
+  padding: 14px 18px 8px;
 }
 .soft-panel.anchored .soft-panel-header h2 {
+  font-size: 15px;
+}
+/* The title starts where the panel's content starts */
+#panel-history.anchored .soft-panel-header {
+  padding-left: 24px;
+}
+#panel-crossrefs.anchored .soft-panel-header {
+  padding-left: 14px;
+}
+.books-panel.anchored .soft-panel-header {
+  padding-left: 12px;
+}
+#panel-verse-picker.anchored .soft-panel-header {
+  padding: 10px 12px 4px;
+}
+#panel-verse-picker.anchored .soft-panel-header h2 {
   font-size: 13px;
 }
 body .overlay.clear,
@@ -3284,7 +3913,9 @@ body[data-theme="frosted-glass"] .overlay.clear {
 }
 
 /* —— #panel-books: Génesis…Apocalipsis as small pills, split AT / NT —— */
-/* Book, chapter and verse pills share one surface (opaque base under the glass tint) */
+/* Every panel shares one surface (opaque base under the glass tint): the text behind never
+   shows through its words */
+.soft-panel,
 .soft-panel.books-panel,
 #panel-verse-picker {
   background-color: var(--bg-base);
@@ -3486,10 +4117,24 @@ body[data-theme="frosted-glass"] .overlay.clear {
   padding: 8px 16px;
   min-height: 32px;
 }
+.gm-legend {
+  flex-shrink: 0;
+  padding: 0 16px 8px 36px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
 .gm-list {
   flex: 1;
   min-height: 0;
   overflow: auto;
+}
+/* Study modules, in the button and in the list: ✦ has something here, short name, quieter title */
+.mod-star {
+  color: var(--link);
+}
+.mod-title {
+  font-weight: 500;
+  color: var(--text-dim);
 }
 .gm-item {
   font: inherit;
@@ -3545,9 +4190,16 @@ body[data-theme="frosted-glass"] .overlay.clear {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* On the tint of an open pill or a lit row, the second line is a little stronger */
+.picker-btn[aria-expanded="true"] .pk-sub,
+.gm-item:hover .gm-sub,
+.gm-item:focus .gm-sub,
+.history-item:hover .h-meta,
+.history-item:focus .h-meta {
+  color: var(--text-dim);
+}
 .gm-file {
   font-variant-numeric: tabular-nums;
-  opacity: 0.85;
 }
 .gm-empty {
   padding: 12px;
@@ -3556,9 +4208,12 @@ body[data-theme="frosted-glass"] .overlay.clear {
 }
 
 /* Frosted Glass (transparent window): denser surfaces so lists stay readable over the desktop */
+body[data-theme="frosted-glass"] .soft-panel,
 body[data-theme="frosted-glass"] .soft-panel.books-panel,
-body[data-theme="frosted-glass"] #panel-verse-picker {
-  background: rgba(12, 24, 44, 0.92);
+body[data-theme="frosted-glass"] #panel-verse-picker,
+body[data-theme="frosted-glass"] .tooltip,
+body[data-theme="frosted-glass"] .ctx-menu {
+  background: rgba(14, 26, 48, 0.94);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   border-color: rgba(185, 163, 201, 0.2);
@@ -3592,6 +4247,10 @@ body[data-theme="frosted-glass"] .mode-toggle::before {
 }
 
 /* —— Unified titlebar (2026-11-19): tabs centered in the title row —— */
+body[data-theme="true-dark"] .ws-thumb,
+body[data-theme="true-dark"] .mode-toggle::before {
+  background: rgba(255, 255, 255, 0.14); /* on black the glass tint alone does not show */
+}
 body[data-theme="frosted-glass"] .ws-thumb {
   background: color-mix(in srgb, var(--glass-strong) 70%, var(--accent) 30%);
   box-shadow: 0 1px 0 rgba(220, 200, 240, 0.12) inset, 0 2px 12px rgba(4, 10, 24, 0.14);
@@ -3603,10 +4262,475 @@ body[data-theme="frosted-glass"] .ws-thumb {
   }
 }
 @media (max-width: 1040px) {
-  .ws-ctx-label {
-    display: none;
+  .ws-ctx-label,
+  .ws-ctx-strongs {
+    display: none; /* the word says it; its Strong is in the side pane */
   }
   #ws-ctx-word {
     max-width: 96px;
   }
+}
+
+/* —— «Libro» (2026-12-23): the chapter as a book, like the iPhone's ——
+   app.v7.js measures the stage (layoutBook) and leaves these on #book-stage, in whole pixels:
+   --bl left edge of the book · --bw its width · --pw one page · --m the page's side margin ·
+   --cw the text column · --cg the space between two columns · --x how far the text is moved.
+   data-look on .reader-pane picks the paper; the text stands in the same place in all four. */
+.reader-pane[data-page="book"] .book-stage {
+  position: relative;
+  display: block;
+  margin: 0 16px 18px;
+}
+.reader-pane[data-page="book"] .book-heads,
+.reader-pane[data-page="book"] .book-foot,
+.reader-pane[data-page="book"] .page-edge {
+  display: block;
+}
+.reader-pane[data-page="book"] .book-clip {
+  position: absolute;
+  top: 54px;
+  bottom: 48px;
+  left: calc(var(--bl, 0px) + var(--m, 0px) - 4px);
+  width: calc(var(--bw, 100%) - 2 * var(--m, 0px) + 8px);
+  overflow: hidden;
+}
+.reader-pane[data-page="book"] .bible-content {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 4px;
+  right: 4px;
+  padding: 0;
+  overflow: visible;
+  line-height: 1.6;
+  column-count: var(--cols, 2);
+  column-gap: var(--cg, 64px);
+  column-fill: auto;
+  transform: translateX(calc(-1 * var(--x, 0px)));
+}
+/* Until the pages are measured nothing is drawn in the wrong place */
+.reader-pane[data-page="book"] .book-stage:not(.ready) .bible-content > .verse,
+.reader-pane[data-page="book"] .book-stage:not(.ready) .book-foot,
+.reader-pane[data-page="book"] .book-stage:not(.ready) .book-heads {
+  visibility: hidden;
+}
+/* The page's window would cut a line drawn outside the verse */
+.reader-pane[data-page="book"] .verse.selected {
+  box-shadow: 0 0 0 1px var(--sel-outline) inset;
+}
+.reader-pane[data-page="book"] .verse.selected[class*="hl-"] {
+  box-shadow: 0 0 0 1.5px var(--link) inset;
+}
+/* A section title moves to the next page with its verse, and a short verse is not cut so that
+   one line of it stands alone on the next page (both set by layoutBook) */
+.vtitles.next-page {
+  break-before: column;
+}
+.verse.uncut {
+  break-inside: avoid;
+}
+.reader-pane[data-page="book"] .ch-open {
+  margin: 0 0 1.3em;
+}
+.reader-pane[data-page="book"] .empty-state.soft {
+  /* Between two chapters: the paper stays, and the word only shows if the wait is long. It
+     stands on the page in view, which may not be the first one (undo the shift of the text). */
+  transform: translateX(var(--x, 0px));
+  animation: late-in 0.2s 0.35s both;
+}
+@keyframes late-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Running heads: «GÁLATAS 5:1–12» over each page */
+.book-head {
+  position: absolute;
+  top: 22px;
+  left: calc(var(--bl, 0px) + var(--m, 0px));
+  width: var(--cw, 100%);
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+.book-head.second {
+  left: calc(var(--bl, 0px) + var(--pw, 0px) + var(--m, 0px));
+}
+
+/* Page foot: what is left of the chapter · how far along the book */
+.book-foot {
+  position: absolute;
+  bottom: 14px;
+  left: calc(var(--bl, 0px) + var(--m, 0px));
+  width: calc(var(--bw, 100%) - 2 * var(--m, 0px));
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.book-progress {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.book-bar {
+  display: none;
+  width: 96px;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--track);
+}
+.book-bar i {
+  display: block;
+  height: 100%;
+  width: var(--read, 0%);
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* The outer margins turn the page: the whole strip is the button, the arrow a circle in it */
+.page-edge {
+  position: absolute;
+  top: 54px;
+  bottom: 48px;
+  width: calc(var(--m, 44px) - 4px); /* the margin beside the text, 32px or more */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.page-edge.prev {
+  left: calc(var(--bl, 0px));
+}
+.page-edge.next {
+  left: calc(var(--bl, 0px) + var(--bw, 100%) - var(--m, 44px) + 4px);
+}
+.page-edge span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.9;
+  transition: opacity 0.15s var(--ease), background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.page-edge:hover:not(:disabled) span {
+  opacity: 1;
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+.page-edge:disabled {
+  cursor: default;
+}
+.page-edge:disabled span {
+  opacity: 0;
+}
+/* :focus ring for WebKit < 15.4; hidden for pointer focus where :focus-visible exists */
+.page-edge:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 999px;
+}
+.page-edge:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* The paper itself (Papel, Cristal, Imprenta's rule); decoration only */
+.book-paper {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--bl, 0px);
+  width: var(--bw, 100%);
+}
+.book-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--paper);
+}
+.book-leaf.first {
+  left: 0;
+  border-radius: 20px 0 0 20px;
+}
+.book-leaf.second {
+  right: 0;
+  border-radius: 0 20px 20px 0;
+}
+.book-paper[data-cols="1"] .book-leaf.first {
+  width: 100%;
+  border-radius: 20px;
+}
+.book-paper[data-cols="1"] .book-leaf.second,
+.book-paper[data-cols="1"] .book-leaves.left {
+  display: none;
+}
+
+/* Papel: two leaves on a table, the edges of the pages still to read at the right (and of those
+   already read at the left), and the fold in the middle */
+.reader-pane[data-page="book"][data-look="papel"] {
+  background: var(--table);
+}
+.reader-pane[data-page="book"][data-look="papel"] .book-paper {
+  display: block;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(var(--shade), 0.12), 0 12px 32px rgba(var(--shade), 0.2);
+}
+.book-leaves {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+.book-leaves.left {
+  left: 0;
+}
+.book-leaves.right {
+  right: 0;
+}
+.book-paper[data-cols="1"] .book-leaves.right {
+  width: 100%;
+}
+.book-leaves i {
+  position: absolute;
+  top: calc(var(--n) * 1.5px);
+  bottom: calc(var(--n) * 1.5px);
+  background: var(--leaf-a);
+}
+/* From the farthest page edge to the nearest one, which is drawn last, on top */
+.book-leaves i:nth-child(1) {
+  --n: 4;
+  background: var(--leaf-b);
+}
+.book-leaves i:nth-child(2) {
+  --n: 3;
+}
+.book-leaves i:nth-child(3) {
+  --n: 2;
+  background: var(--leaf-b);
+}
+.book-leaves i:nth-child(4) {
+  --n: 1;
+}
+.book-leaves.left i {
+  left: calc(var(--n) * -2px);
+  right: 0;
+  border-radius: 20px 0 0 20px;
+}
+.book-leaves.right i {
+  right: calc(var(--n) * -2px);
+  left: 0;
+  border-radius: 0 20px 20px 0;
+}
+.book-paper[data-cols="1"] .book-leaves.right i {
+  border-radius: 20px; /* under a single page the sheets show at all four corners */
+}
+.book-paper[data-left="1"] .book-leaves.left i:nth-child(-n + 3),
+.book-paper[data-left="2"] .book-leaves.left i:nth-child(-n + 2),
+.book-paper[data-left="3"] .book-leaves.left i:nth-child(1),
+.book-paper[data-left="4"] .book-leaves.right i:nth-child(-n + 3),
+.book-paper[data-left="3"] .book-leaves.right i:nth-child(-n + 2),
+.book-paper[data-left="2"] .book-leaves.right i:nth-child(1) {
+  display: none;
+}
+.reader-pane[data-look="papel"] .book-leaf {
+  box-shadow: 0 0 0 1px var(--page-edge) inset;
+}
+.reader-pane[data-look="papel"] .book-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 104px;
+  margin-left: -52px;
+  background:
+    linear-gradient(
+        to right,
+        rgba(var(--shade), 0) 0%,
+        rgba(var(--shade), var(--spine-1)) 42%,
+        rgba(var(--shade), var(--spine-2)) 70%,
+        rgba(var(--shade), var(--spine-3)) 88%,
+        rgba(var(--shade), var(--spine-4)) 97%,
+        rgba(var(--shade), var(--spine-5)) 100%
+      )
+      0 0 / 50% 100% no-repeat,
+    linear-gradient(
+        to left,
+        rgba(var(--shade), 0) 0%,
+        rgba(var(--shade), var(--spine-1)) 42%,
+        rgba(var(--shade), var(--spine-2)) 70%,
+        rgba(var(--shade), var(--spine-3)) 88%,
+        rgba(var(--shade), var(--spine-4)) 97%,
+        rgba(var(--shade), var(--spine-5)) 100%
+      )
+      100% 0 / 50% 100% no-repeat;
+}
+/* One page: the fold is its left edge */
+.reader-pane[data-look="papel"] .book-paper[data-cols="1"] .book-spine {
+  left: 0;
+  width: 44px;
+  margin-left: 0;
+  border-radius: 20px 0 0 20px;
+  background: linear-gradient(to left, rgba(var(--shade), 0), rgba(var(--shade), var(--spine-2)) 70%, rgba(var(--shade), var(--spine-4)));
+}
+body[data-theme="true-dark"],
+body[data-theme="frosted-glass"] {
+  --spine-1: 0.04;
+  --spine-2: 0.12;
+  --spine-3: 0.23;
+  --spine-4: 0.39;
+  --spine-5: 0.54;
+  --track: rgba(255, 255, 255, 0.2);
+  --press: rgba(255, 255, 255, 0.16);
+}
+.reader-pane[data-look="papel"] .ch-num::before,
+.reader-pane[data-look="papel"] .ch-num::after {
+  content: "";
+  width: 0.76em;
+  height: 1.5px;
+  margin: 0 0.36em;
+  background: var(--accent);
+  opacity: 0.55;
+}
+.reader-pane:not([data-page="book"]) .ch-num::before,
+.reader-pane:not([data-page="book"]) .ch-num::after {
+  content: none;
+}
+
+/* Cristal: two panes of glass over a glow made from the theme's own colour */
+.reader-pane[data-page="book"][data-look="cristal"] {
+  background:
+    radial-gradient(60% 70% at 8% 4%, var(--glow-1), transparent 72%),
+    radial-gradient(55% 65% at 96% 12%, var(--glow-2), transparent 72%),
+    radial-gradient(75% 60% at 60% 104%, var(--glow-3), transparent 74%),
+    var(--bg-base);
+  background-blend-mode: normal; /* .glass mixes its layers: on black the glow would vanish */
+}
+.reader-pane[data-page="book"][data-look="cristal"] .book-paper {
+  display: block;
+}
+.reader-pane[data-look="cristal"] .book-leaf {
+  width: calc(50% - 6px);
+  border-radius: 22px;
+  background: var(--pane);
+  box-shadow: 0 0 0 1px var(--pane-edge) inset, 0 6px 20px rgba(var(--shade), 0.12);
+}
+.reader-pane[data-look="cristal"] .book-paper[data-cols="1"] .book-leaf.first {
+  width: 100%;
+}
+.reader-pane[data-look="cristal"] .book-leaves,
+.reader-pane[data-look="cristal"] .book-spine,
+.reader-pane[data-look="imprenta"] .book-leaves,
+.reader-pane[data-look="imprenta"] .book-leaf {
+  display: none;
+}
+
+/* Imprenta: no paper, a fine coloured rule between the pages; everything set at the margin */
+.reader-pane[data-page="book"][data-look="imprenta"] .book-paper {
+  display: block;
+}
+.reader-pane[data-look="imprenta"] .book-spine {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--accent) 14%, var(--accent) 86%, transparent);
+  opacity: 0.45;
+}
+.reader-pane[data-look="imprenta"] .book-paper[data-cols="1"] .book-spine {
+  display: none;
+}
+.reader-pane[data-look="imprenta"] .book-head {
+  text-align: left;
+}
+.reader-pane[data-look="imprenta"] .book-head.second {
+  text-align: right;
+}
+.reader-pane[data-page="book"][data-look="imprenta"] .ch-open {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: calc(2.875em + 1.6 * max(11px, 0.62em)); /* as tall as in the other looks: same pages */
+  padding: 0 10px;
+}
+.reader-pane[data-page="book"][data-look="imprenta"] .ch-book {
+  flex: 1;
+  margin: 0 0 0 1.2em;
+  padding-bottom: 0.5em;
+  border-bottom: 1.5px solid var(--accent);
+}
+.reader-pane[data-page="book"][data-look="imprenta"] .ch-num {
+  font-size: 2.9em;
+  line-height: 1;
+}
+.reader-pane[data-page="book"]:is([data-look="imprenta"], [data-look="cristal"]) .ch-num {
+  font-weight: 700;
+  color: var(--link);
+}
+.reader-pane[data-page="book"][data-look="imprenta"] .vtitle {
+  text-align: left;
+  color: var(--link);
+}
+.reader-pane:is([data-look="imprenta"], [data-look="cristal"]) .book-bar {
+  display: block;
+}
+/* On solid paper the text needs no shadow to stand out from the desktop */
+body[data-theme="frosted-glass"] .reader-pane[data-page="book"]:not([data-look="sencillo"]):not([data-look="imprenta"]) .bible-content {
+  text-shadow: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  body .reader-pane[data-page="book"] {
+    --pane: var(--paper);
+  }
+}
+
+/* Pressed: one step past the pointer's tint. Last in the file: a mouse always hovers what it presses,
+   and these weigh the same as the hover rules. */
+.pb-step:active:not(:disabled),
+.pb-main:active,
+.step-btn:active:not(:disabled),
+.step-value:active,
+.verse-tile:active,
+.picker-btn:active:not(:disabled),
+.ws-tab:active,
+.mode-btn:active,
+.size-dot:active,
+.ap-pill:active,
+.font-card:active,
+.book-tile:active,
+.num-tile:active,
+.verse-grid button:active,
+.crossref-row:active,
+.history-item:active,
+.gm-item:active,
+.il-unit:active,
+button.lex-chip:active,
+.mini-entry:active,
+.chip-strong:active,
+.dict-index-row:active,
+.dict-index-jump:active,
+.chk input:active + span {
+  background: var(--press);
 }

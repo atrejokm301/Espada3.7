@@ -21,6 +21,9 @@ const LS = {
   history: "espada37.history",
   study: "espada37.study",
   readFont: "espada37.readFont",
+  readSize: "espada37.readSize",
+  readView: "espada37.readView",
+  bookLook: "espada37.bookLook",
 };
 
 // Prefer the list from themes.js (loaded before this file; beats stale WebView caches of it)
@@ -59,6 +62,16 @@ const READ_FONTS = [
   { id: "lexend", label: "Lexend" },
 ];
 
+/** Size of the Bible text in px (study text is 2 px smaller); the circles in «Apariencia». */
+const READ_SIZE = { min: 13, max: 40, normal: 17, quick: [15, 17, 20, 24, 32] };
+/** The four papers of «Libro», same names as on the iPhone (styles.v7.css: [data-look="…"]). */
+const BOOK_LOOKS = [
+  { id: "sencillo", label: "Sencillo" },
+  { id: "papel", label: "Papel" },
+  { id: "cristal", label: "Cristal" },
+  { id: "imprenta", label: "Imprenta" },
+];
+
 const state = {
   books: [],
   modules: [],
@@ -68,6 +81,10 @@ const state = {
   verse: 16,
   biblePath: "",
   mode: "lectura",
+  /** Lectura: one scrolling column ('scroll') or pages of a book ('book'), and the book's look */
+  readView: "scroll",
+  bookLook: "papel",
+  readSize: READ_SIZE.normal,
   parallel1: "",
   parallel2: "",
   /** @type {'biblia'|'comentario'|'diccionario'|'lexico'} */
@@ -76,6 +93,7 @@ const state = {
   filters: { verse: true, chapter: false, book: false },
   selectedVerses: new Set(),
   selectedWord: null,
+  tappedAs: null, // { key, text }: how the tapped word is written, when lookups use another form of it
   lastStrong: "",
   chapterData: null,
   history: [],
@@ -199,7 +217,7 @@ function isCrossRefModule(m) {
 }
 
 async function openCrossReferences() {
-  openPanel("#panel-crossrefs");
+  openPanel("#panel-crossrefs", { anchor: $("#btn-crossrefs") });
   await loadCrossReferenceSources();
   await reloadCrossReferences();
 }
@@ -296,7 +314,7 @@ async function reloadCrossReferences() {
     const uiSource = state.crossRefSources.find((s) => s.uiOnly && s.path === state.crossRefSourcePath);
     if (uiSource) {
       const payload = await loadUiCrossReferences(uiSource);
-      if (hint) hint.textContent = `Fuente: ${payload.source}. Clic en una referencia para ir al pasaje.`;
+      if (hint) hint.textContent = `Fuente: ${payload.source}.`;
       renderCrossReferences(payload);
       return;
     }
@@ -316,12 +334,7 @@ async function reloadCrossReferences() {
         syncMenuTrigger(sel);
       }
     }
-    if (hint) {
-      const src = payload?.source ? `Fuente: ${payload.source}` : "";
-      hint.textContent = src
-        ? `${src}. Clic en una referencia para ir al pasaje.`
-        : "Pasajes relacionados. Clic en una referencia para ir al pasaje.";
-    }
+    if (hint) hint.textContent = payload?.source ? `Fuente: ${payload.source}.` : "";
     renderCrossReferences(payload);
   } catch (e) {
     list.innerHTML = `<div class="empty-state">${escapeHtml(String(e))}</div>`;
@@ -524,19 +537,28 @@ function strongChipsHtml(wl) {
     " "
   );
 }
-/** Labelled bar for the Diccionario / Léxico views: «Strong:» main codes, «Relacionados:» the rest. */
-function strongBarHtml(wl, extra = "") {
+/**
+ * Labelled bar for the Diccionario / Léxico views: «Strong:» main codes, «Relacionados:» the rest.
+ * `onCard`: the code the Léxico card above already shows; when it is the only main one it is not
+ * said twice (.in-card hides it).
+ */
+function strongBarHtml(wl, extra = "", onCard = "") {
   const primary = primaryStrongs(wl);
   const related = relatedStrongs(wl, primary);
   if (!primary.length && !related.length) return "";
+  const said = !!onCard && primary.length === 1 && primary[0] === onCard;
   let h = "";
-  if (primary.length) h += `<span class="sync-label">Strong:</span> ${primary.map((c) => strongChip(c)).join(" ")}`;
+  if (primary.length) {
+    h += `<span class="sync-main${said ? " in-card" : ""}"><span class="sync-label">Strong:</span> ${primary
+      .map((c) => strongChip(c))
+      .join(" ")}</span>`;
+  }
   if (related.length) {
     h += `<span class="sync-label${primary.length ? " sync-label-secondary" : ""}">${
       primary.length ? "Relacionados:" : "Posibles números Strong:"
     }</span> ${related.map((c) => strongChip(c, true)).join(" ")}`;
   }
-  return `<div class="sync-bar">${h}${extra}</div>`;
+  return `<div class="sync-bar${said && !related.length && !extra ? " in-card" : ""}">${h}${extra}</div>`;
 }
 /**
  * ISS-36: a word the Bible tags with its own Strong wins over the interlinear guess. A newer
@@ -581,7 +603,8 @@ function tapContext(wordEl) {
   const key = normalizeLoose(cleanQueryWord(wordEl.textContent));
   let occurrence = 0;
   if (scope && key) {
-    for (const w of scope.querySelectorAll(".word")) {
+    // A note letter («masa.(A)») is no word here, but the backend reads it as «a»: it counts
+    for (const w of scope.querySelectorAll(".word, sup.fn.note")) {
       if (w === wordEl) break;
       if (w.closest(".vtitle")) continue;
       if (normalizeLoose(cleanQueryWord(w.textContent)) === key) occurrence++;
@@ -611,8 +634,14 @@ function updateQueryPlaceholder() {
 // A panel opens centered (settings, history…) or, with `anchor`, as a dropdown right under that
 // control (books, chapters, verses): no trip across the screen. An anchored one gets a clear
 // overlay — a click outside still closes it, without dimming the app.
-const anchoredPanel = { panel: null, anchor: null };
-function openPanel(id, { anchor = null } = {}) {
+const anchoredPanel = { panel: null, anchor: null, opener: null };
+/** The control that opened the panel stays lit (aria-expanded) until it closes. */
+function markOpener(btn) {
+  if (anchoredPanel.opener) anchoredPanel.opener.removeAttribute("aria-expanded");
+  anchoredPanel.opener = btn;
+  if (btn) btn.setAttribute("aria-expanded", "true");
+}
+function openPanel(id, { anchor = null, opener = null } = {}) {
   closeGlassMenu();
   const panel = $(id);
   const overlay = $("#overlay");
@@ -620,6 +649,7 @@ function openPanel(id, { anchor = null } = {}) {
   overlay.classList.remove("hidden");
   panel.classList.toggle("anchored", !!anchor);
   panel.classList.remove("hidden");
+  markOpener(opener || (anchor && anchor.tagName === "BUTTON" ? anchor : null));
   if (anchor) {
     anchoredPanel.panel = panel;
     anchoredPanel.anchor = anchor;
@@ -630,7 +660,7 @@ function openPanel(id, { anchor = null } = {}) {
 }
 /** Under the control (above it when there is no room below), clamped inside the window. */
 function placeAnchoredPanel(panel, anchor) {
-  const pad = 12;
+  const pad = 10; // the gutter around the panes
   const r = anchor.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -638,7 +668,9 @@ function placeAnchoredPanel(panel, anchor) {
   const below = vh - r.bottom - 6 - pad;
   const above = r.top - 6 - pad;
   const up = below < 260 && above > below;
-  panel.style.left = `${Math.max(pad, Math.min(r.left, vw - width - pad))}px`;
+  // A control on the right side of the window: the panel's right edge under the control's.
+  const left = r.left + r.width / 2 > vw * 0.6 ? r.right - width : r.left;
+  panel.style.left = `${Math.max(pad, Math.min(left, vw - width - pad))}px`;
   panel.style.maxHeight = `${Math.max(200, up ? above : below)}px`;
   panel.style.top = up ? "auto" : `${r.bottom + 6}px`;
   panel.style.bottom = up ? `${vh - r.top + 6}px` : "auto";
@@ -649,6 +681,7 @@ function closePanels() {
   const booksWasOpen = books && !books.classList.contains("hidden");
   $("#overlay").classList.add("hidden");
   $$(".soft-panel").forEach((p) => p.classList.add("hidden"));
+  markOpener(null);
   anchoredPanel.panel = null;
   anchoredPanel.anchor = null;
   hideCtx();
@@ -683,7 +716,11 @@ function foldText(s) {
 
 function syncNavPickers() {
   const name = $("#book-pick-name");
-  if (name) name.textContent = state.books.length ? bookName(state.book) : "—";
+  if (name) {
+    name.textContent = state.books.length ? bookName(state.book) : "—";
+    // The narrow sidebar cuts «1 Tesalonicenses»: the whole name is in the tip
+    name.title = state.books.length ? bookName(state.book) : "";
+  }
   const badge = $("#book-testament");
   if (badge) {
     const ot = state.book <= OT_LAST_BOOK;
@@ -699,11 +736,27 @@ function syncNavPickers() {
   if (prev) prev.disabled = state.book <= 1 && state.chapter <= 1;
   const next = $("#btn-next-ch");
   if (next) next.disabled = state.book >= 66 && state.chapter >= bookChapters(state.book);
+  const prevPassage = $("#btn-prev-passage");
+  if (prevPassage) prevPassage.disabled = !!prev && prev.disabled;
+  const nextPassage = $("#btn-next-passage");
+  if (nextPassage) nextPassage.disabled = !!next && next.disabled;
   MENU_SELECTS.forEach((id) => syncMenuTrigger($(`#${id}`)));
 }
 
 function menuTriggerFor(sel) {
   return sel && sel.id ? $(`[data-menu-for="${sel.id}"]`) : null;
+}
+/** «✦ CMH — Comentario de la Biblia de Matthew Henry»: the short name stands out, its title is quieter. */
+function moduleLabelHtml(text) {
+  const m = /^(✦ )?(.+?)( — .+)$/.exec(text);
+  if (!m) return escapeHtml(text);
+  return `${m[1] ? `<span class="mod-star">${m[1]}</span>` : ""}${escapeHtml(m[2])}<span class="mod-title">${escapeHtml(m[3])}</span>`;
+}
+/** What ✦ stands for in the module list: the verse or the word that was looked for. */
+function contentMarkLegend() {
+  const query = studyProbeQuery(state.workspace);
+  if (state.workspace === "comentario") return `✦ Tiene notas para ${bookName(state.book)} ${state.chapter}:${state.verse}`;
+  return query ? `✦ Tiene «${query}»` : "✦ Tiene contenido";
 }
 /** Paint a dropdown button from its (hidden) select: label, sub-title, tooltip, enabled. */
 function syncMenuTrigger(sel) {
@@ -714,7 +767,7 @@ function syncMenuTrigger(sel) {
   const title = opt ? opt.getAttribute("title") || "" : "";
   const mainEl = $(".pk-main", btn);
   const subEl = $(".pk-sub", btn);
-  if (mainEl) mainEl.textContent = main || "—";
+  if (mainEl) mainEl.innerHTML = moduleLabelHtml(main || "—");
   if (subEl) subEl.textContent = btn.dataset.menuSub === "title" && title !== main ? title : "";
   btn.title = title || main;
   btn.disabled = !sel.options.length;
@@ -768,6 +821,8 @@ function openGlassMenu(sel) {
     searchable
       ? `<div class="gm-search"><input type="search" class="glass-input" id="gm-filter" placeholder="Buscar…" aria-label="Filtrar ${escapeAttr(name.toLowerCase())}" autocomplete="off" spellcheck="false" /></div>`
       : ""
+  }${
+    opts.some((o) => o.textContent.startsWith("✦")) ? `<div class="gm-legend">${escapeHtml(contentMarkLegend())}</div>` : ""
   }<div class="gm-list" role="listbox" aria-label="${escapeAttr(name)}">${opts
     .map((o, i) => {
       const on = i === sel.selectedIndex;
@@ -776,7 +831,7 @@ function openGlassMenu(sel) {
       const dup = file && seen.get(`${main}\u0000${sub}`) > 1;
       return `<button type="button" role="option" class="gm-item${on ? " selected" : ""}" data-i="${i}" data-v="${escapeAttr(o.value)}" aria-selected="${on}"${
         title ? ` title="${escapeAttr(title)}"` : ""
-      }><span class="gm-check" aria-hidden="true">${on ? "✓" : ""}</span><span class="gm-text"><span class="gm-main">${escapeHtml(
+      }><span class="gm-check" aria-hidden="true">${on ? "✓" : ""}</span><span class="gm-text"><span class="gm-main">${moduleLabelHtml(
         main || "—"
       )}</span>${sub ? `<span class="gm-sub">${escapeHtml(sub)}</span>` : ""}${
         dup ? `<span class="gm-sub gm-file">${escapeHtml(file)}</span>` : ""
@@ -995,7 +1050,7 @@ function openBookPicker(view = "books", book = state.book, { opener = null, anch
   if (filter) filter.value = "";
   if (view === "chapters") renderChapterGrid(book);
   else renderBookGrid();
-  openPanel("#panel-books", { anchor: anchor || opener });
+  openPanel("#panel-books", { anchor: anchor || opener, opener });
   bookPicker.opener = opener;
   if (view === "chapters") {
     const t = $("#books-body .num-tile.active") || $("#books-body .num-tile");
@@ -1075,21 +1130,14 @@ function wireFrostResilience() {
 async function applyWindowVibrancy(themeId) {
   const seq = ++_frostSeq;
   const wantFrost = themeId === "frosted-glass";
-  const stamp = $("#build-stamp");
   wireFrostResilience();
   try {
     // Preferred path: custom Rust command (clear + apply on main thread, waits for result).
     const status = await invoke("set_frosted_window", { enabled: wantFrost });
     if (seq !== _frostSeq) return;
     console.info("[Espada frost]", status);
-    if (stamp) {
-      stamp.textContent = wantFrost
-        ? `· Frosted Glass · navy lock`
-        : `· Asignación del Cielo`;
-    }
   } catch (err) {
     console.warn("set_frosted_window falló, intentando setEffects:", err);
-    if (stamp) stamp.textContent = `· frost-err: ${String(err).slice(0, 48)}`;
     try {
       const tw = window.__TAURI__?.webviewWindow?.getCurrentWebviewWindow?.();
       if (!tw) return;
@@ -1128,13 +1176,14 @@ function applyTheme(id) {
   document.documentElement.classList.toggle("theme-frosted", id === "frosted-glass");
   localStorage.setItem(LS.theme, id);
   // Active state only in the theme picker panel (no chrome strip / quickbar)
-  $$("#theme-grid .theme-card").forEach((c) =>
-    c.classList.toggle("active", c.dataset.theme === id)
-  );
+  $$("#theme-grid .theme-card").forEach((c) => {
+    c.classList.toggle("active", c.dataset.theme === id);
+    c.setAttribute("aria-pressed", c.dataset.theme === id ? "true" : "false");
+  });
   applyWindowVibrancy(id);
 }
 
-/** Themes only appear in #panel-theme (🎨), not as a separate chrome strip. */
+/** Themes only appear in #panel-theme («Apariencia»): a circle of paper and ink, its name below. */
 function renderThemeGrid() {
   const grid = $("#theme-grid");
   if (!grid) {
@@ -1146,8 +1195,8 @@ function renderThemeGrid() {
   grid.innerHTML = list
     .map(
       (t) =>
-        `<button type="button" class="theme-card${t.id === active ? " active" : ""}" data-theme="${t.id}" title="${t.label}">
-        <span class="theme-swatch" aria-hidden="true"></span>
+        `<button type="button" class="theme-card${t.id === active ? " active" : ""}" data-theme="${t.id}" aria-pressed="${t.id === active}">
+        <span class="theme-swatch" aria-hidden="true">Aa</span>
         <span class="theme-card-label">${escapeHtml(t.label)}</span>
       </button>`
     )
@@ -1157,12 +1206,6 @@ function renderThemeGrid() {
     const btn = e.target.closest(".theme-card");
     if (btn?.dataset.theme) applyTheme(btn.dataset.theme);
   };
-  const title = $("#theme-panel-title");
-  if (title) title.textContent = `Temas (${list.length})`;
-  const hint = $("#theme-panel-hint");
-  if (hint) {
-    hint.innerHTML = `Elija un tema para la lectura. <strong>${list.length}</strong> disponibles.`;
-  }
   console.info("[Espada] themes in picker:", list.map((t) => t.id).join(", "));
 }
 
@@ -1170,8 +1213,10 @@ function renderThemeGrid() {
 function applyReadFont(id) {
   if (!READ_FONTS.some((f) => f.id === id)) id = "system";
   const root = document.documentElement;
-  if (id === "system") root.removeAttribute("data-read-font");
-  else root.setAttribute("data-read-font", id);
+  holdPlace(() => {
+    if (id === "system") root.removeAttribute("data-read-font");
+    else root.setAttribute("data-read-font", id);
+  });
   try {
     localStorage.setItem(LS.readFont, id);
   } catch (err) {
@@ -1182,19 +1227,17 @@ function applyReadFont(id) {
     c.classList.toggle("active", on);
     c.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  relayoutBook(); // other letters, other pages
 }
 
-/** Font cards in #panel-theme: "Aa" drawn in each font (CSS .font-card[data-font]), label below. */
+/** Font pills in #panel-theme: each name drawn in its own font (CSS .font-card[data-font]). */
 function renderFontGrid() {
   const grid = $("#font-grid");
   if (!grid) return;
   const active = document.documentElement.getAttribute("data-read-font") || "system";
   grid.innerHTML = READ_FONTS.map((f) => {
     const on = f.id === active;
-    return `<button type="button" class="font-card${on ? " active" : ""}" data-font="${f.id}" aria-pressed="${on}" title="${escapeHtml(f.label)}">
-        <span class="font-sample" aria-hidden="true">Aa</span>
-        <span class="font-card-label">${escapeHtml(f.label)}</span>
-      </button>`;
+    return `<button type="button" class="font-card${on ? " active" : ""}" data-font="${f.id}" aria-pressed="${on}"><span class="font-sample">${escapeHtml(f.label)}</span></button>`;
   }).join("");
   grid.onclick = (e) => {
     const btn = e.target.closest(".font-card");
@@ -1499,8 +1542,7 @@ function selectStudyModuleSync(ws = state.workspace) {
         const has = availability?.get(m.path);
         const tag = has ? "✦ " : "";
         const enc = m.encrypted ? "🔒 " : "";
-        const hasNote = has ? " — (Con datos)" : "";
-        return `${tag}${enc}${m.abbreviation} — ${m.title}${hasNote}`;
+        return `${tag}${enc}${m.abbreviation} — ${m.title}`;
       },
       pick
     );
@@ -1602,12 +1644,17 @@ function setWorkspace(ws, { skipReload = false } = {}) {
   const isBible = ws === "biblia";
   const wasHidden = $("#view-biblia").classList.contains("hidden");
   $("#view-biblia").classList.toggle("hidden", !isBible);
+  syncReaderPage();
   if (isBible && wasHidden) {
     // Back from Comentario (verse stepping): show the verse the user was reading (ISS-18).
-    requestAnimationFrame(() => $("#bible-content .verse.selected")?.scrollIntoView({ block: "center" }));
+    requestAnimationFrame(() => {
+      if (bookOn()) layoutBook({ show: "back" });
+      else $("#bible-content .verse.selected")?.scrollIntoView({ block: "center" });
+    });
   }
   $("#view-study").classList.toggle("hidden", isBible);
   $("#study-chrome").classList.toggle("hidden", isBible);
+  $("#study-chrome").dataset.ws = ws;
   $("#commentary-filters").classList.toggle("hidden", ws !== "comentario");
   $("#verse-stepper")?.classList.toggle("hidden", ws !== "comentario");
   $("#dev-stepper")?.classList.toggle("hidden", ws !== "devocional");
@@ -1646,54 +1693,32 @@ async function refreshWorkspace() {
   await loadStudyView();
 }
 
+/** Side pane heading: what it lists, and the verse or day it is about (a word is its own title). */
 function updateAnalysisChrome() {
   const title = $("#analysis-title");
   const hint = $("#analysis-hint");
-  const qbox = $("#analysis-query");
   if (!title || !hint) return;
-  if (state.workspace === "biblia") {
-    title.textContent = "Análisis";
-    hint.innerHTML =
-      "Clic en una palabra del texto: el centro puede abrir Diccionario/Léxico; aquí verá <strong>otros</strong> módulos con el mismo lema.";
-  } else if (state.workspace === "comentario") {
-    title.textContent = "Otros comentarios";
-    hint.innerHTML =
-      "El centro muestra el comentario principal. Aquí, <strong>otros</strong> módulos sobre el mismo versículo (resumen).";
-  } else if (state.workspace === "diccionario") {
-    title.textContent = "Otros diccionarios";
-    hint.innerHTML =
-      "El centro es el diccionario elegido arriba. Aquí, <strong>otras</strong> definiciones del mismo lema.";
-  } else if (state.workspace === "lexico") {
-    title.textContent = "Otros léxicos";
-    hint.innerHTML =
-      "El centro es el léxico principal. Aquí, <strong>otros</strong> Strong/lemas del mismo término.";
-  } else if (state.workspace === "devocional") {
-    title.textContent = "Otros devocionales";
-    hint.innerHTML =
-      "El centro es el devocional elegido arriba. Aquí, <strong>otros</strong> devocionales de la carpeta para el mismo día.";
-  }
-  const label =
-    state.workspace === "comentario"
-      ? `${bookAbbr(state.book)} ${state.chapter}:${state.verse}`
-      : state.workspace === "devocional"
-        ? devLabel()
-        : state.selectedWord || state.lastStrong || "";
-  if (qbox) {
-    if (label) {
-      qbox.classList.remove("hidden");
-      qbox.innerHTML = `<span class="aq-label">Consulta</span> <strong>${escapeHtml(label)}</strong>`;
-    } else {
-      qbox.classList.add("hidden");
-      qbox.innerHTML = "";
-    }
-  }
+  const heads = {
+    comentario: ["Otros comentarios", `Sobre ${bookName(state.book)} ${state.chapter}:${state.verse}`],
+    devocional: ["Otros devocionales", ""],
+  };
+  const [name, line] = heads[state.workspace] || ["Análisis", ""];
+  title.textContent = name;
+  hint.textContent = line;
+  hint.classList.toggle("hidden", !line);
 }
 
+/** A Greek word as it was written where it was tapped («πίστις»): lookups use its folded form («πιστισ»). */
+function shownWord(w) {
+  const text = String(w || "");
+  return state.tappedAs && state.tappedAs.key === text ? state.tappedAs.text : text.replace(/σ$/, "ς");
+}
 function updateContextBar() {
-  const w = state.selectedWord || "—";
+  const w = shownWord(state.selectedWord) || "—";
   $("#ws-ctx-word").textContent = w;
   $("#ws-ctx-strongs").innerHTML = state.wordLinks ? strongChipsHtml(state.wordLinks) : "";
   $("#ws-context")?.classList.toggle("hidden", !state.selectedWord); // titlebar chip: only with a word
+  $("#btn-clear-word")?.classList.toggle("hidden", !state.selectedWord);
   updateAnalysisChrome();
 }
 
@@ -1774,11 +1799,10 @@ async function refreshCommentaryPane(box, primary = state.studyModule || "", { a
       : "";
   box.innerHTML =
     commentaryWordCardHtml() +
-    `<div class="ctx-section-title">Otros sobre este versículo</div>` +
     cards
       .map(
         (c) => `
-      <article class="mini-entry" data-kind="cmt" data-path="${escapeAttr(c.path)}" title="${escapeAttr(c.title || "")}">
+      <article class="mini-entry" role="button" tabindex="0" data-kind="cmt" data-path="${escapeAttr(c.path)}" title="${escapeAttr(c.title || "")}">
         <div class="mini-meta">${escapeHtml(c.abbr)} · ${escapeHtml(c.topic)}</div>
         <div class="mini-body">${escapeHtml(snippet(c.plain))}</div>
       </article>`
@@ -1839,7 +1863,7 @@ function commentaryWordCardHtml() {
     if (entry) {
       inner += `<article class="cmt-word-entry">
         <div class="mini-meta">${escapeHtml(entry.moduleAbbr || "")} · ${escapeHtml(entry.topic || "")}</div>
-        <div class="study-body">${linkifyHtml(entry.html || escapeHtml(entry.plain || ""), { book: state.book, chapter: state.chapter })}</div>
+        ${studyBodyHtml(entry.html || escapeHtml(entry.plain || ""), { book: state.book, chapter: state.chapter })}
       </article>`;
     } else {
       inner += `<div class="empty-state soft">Sin definición para «${escapeHtml(label)}» en los léxicos ni diccionarios.</div>`;
@@ -1849,7 +1873,9 @@ function commentaryWordCardHtml() {
       <button type="button" class="glass-btn compact subtle cmt-close-word" aria-label="Cerrar la palabra">Cerrar</button>
     </div>`;
   }
-  return `<div class="cmt-word-slot"><section class="cmt-word-card" aria-label="Palabra del comentario">${inner}</section></div>`;
+  // Under the card the list needs its own title (alone, the pane's title already says it): the two
+  // come and go together, since a tap redraws only this slot.
+  return `<div class="cmt-word-slot"><section class="cmt-word-card" aria-label="Palabra del comentario">${inner}</section><div class="ctx-section-title">Otros sobre este versículo</div></div>`;
 }
 function wireCommentaryWordCard(box) {
   const card = box && box.querySelector(".cmt-word-card");
@@ -1895,7 +1921,7 @@ async function lookupWordInCommentary(q, label = "") {
   state.cmtWordError = "";
   state.cmtWordEntry = null;
   updateCommentaryWordCard(); // «Buscando…»
-  await interconnectWord(w, { stay: true, render: false });
+  await interconnectWord(w, { stay: true, render: false, label: state.cmtWordLabel });
   if (state.cmtWord !== w) return;
   const code = state.wordLinks ? primaryStrongs(state.wordLinks)[0] : "";
   const lexModule =
@@ -1942,7 +1968,7 @@ async function refreshAnalysisPane() {
       return;
     }
     if (!state.wordLinks) {
-      box.innerHTML = `<div class="empty-state soft">Buscando «${escapeHtml(word)}»…</div>`;
+      box.innerHTML = `<div class="empty-state soft">Buscando «${escapeHtml(shownWord(word))}»…</div>`;
       return;
     }
     const wl = state.wordLinks;
@@ -1950,7 +1976,7 @@ async function refreshAnalysisPane() {
     const lexOthers = (wl.lexicon || []).filter((e) => e.modulePath !== primary);
 
     // On Biblia tab, show both kinds; on Diccionario focus other dicts (+ brief lex)
-    let html = `<div class="ctx-word-title">${escapeHtml(wl.word)}</div>`;
+    let html = `<div class="ctx-word-title">${escapeHtml(shownWord(wl.word))}</div>`;
     const chips = strongChipsHtml(wl);
     if (chips) html += `<div class="ctx-row">${chips}</div>`;
 
@@ -1961,7 +1987,7 @@ async function refreshAnalysisPane() {
           .slice(0, 8)
           .map(
             (e) => `
-        <article class="mini-entry" data-kind="dict" data-path="${escapeAttr(e.modulePath)}" data-topic="${escapeAttr(e.topic)}">
+        <article class="mini-entry" role="button" tabindex="0" data-kind="dict" data-path="${escapeAttr(e.modulePath)}" data-topic="${escapeAttr(e.topic)}">
           <div class="mini-meta">${escapeHtml(e.moduleAbbr)} · ${escapeHtml(e.topic)}${strongBridgeNote(e, wl)}</div>
           <div class="mini-body">${escapeHtml(snippet(e.plain))}</div>
         </article>`
@@ -1980,7 +2006,7 @@ async function refreshAnalysisPane() {
           html += list
             .map(
               (e) => `
-          <article class="mini-entry" data-kind="lex" data-path="${escapeAttr(e.modulePath)}" data-topic="${escapeAttr(e.topic)}">
+          <article class="mini-entry" role="button" tabindex="0" data-kind="lex" data-path="${escapeAttr(e.modulePath)}" data-topic="${escapeAttr(e.topic)}">
             <div class="mini-meta">${escapeHtml(e.moduleAbbr)} · ${escapeHtml(e.topic)}</div>
             <div class="mini-body">${escapeHtml(snippet(e.plain))}</div>
           </article>`
@@ -2023,7 +2049,7 @@ async function refreshAnalysisPane() {
     const lexOthers = (wl.lexicon || []).filter((e) => e.modulePath !== primary);
     const dictOthers = (wl.dictionary || []).filter((e) => e.modulePath !== primary);
     const hit = wl.matchedHit;
-    let html = `<div class="ctx-word-title">${escapeHtml(wl.word)}</div>`;
+    let html = `<div class="ctx-word-title">${escapeHtml(shownWord(wl.word))}</div>`;
     // Mini original ‖ Spanish strip
     if (hit && (hit.original || hit.spanish)) {
       html += `<div class="ctx-il-pair">
@@ -2038,7 +2064,7 @@ async function refreshAnalysisPane() {
       }
     } else if ((wl.hebrew && wl.hebrew[0]) || (wl.greek && wl.greek[0])) {
       const o = (wl.hebrew && wl.hebrew[0]) || (wl.greek && wl.greek[0]);
-      html += `<div class="ctx-il-pair"><div class="ctx-il-orig">${escapeHtml(o)}</div></div>`;
+      html += `<div class="ctx-il-pair"><div class="ctx-il-orig">${escapeHtml(shownWord(o))}</div></div>`;
     }
     const chips = strongChipsHtml(wl);
     if (chips) html += `<div class="ctx-row">${chips}</div>`;
@@ -2067,7 +2093,7 @@ async function refreshAnalysisPane() {
         .slice(0, 8)
         .map(
           (e) => `
-      <article class="mini-entry" data-kind="lex" data-path="${escapeAttr(e.modulePath)}" data-topic="${escapeAttr(e.topic)}">
+      <article class="mini-entry" role="button" tabindex="0" data-kind="lex" data-path="${escapeAttr(e.modulePath)}" data-topic="${escapeAttr(e.topic)}">
         <div class="mini-meta">${escapeHtml(e.moduleAbbr)} · ${escapeHtml(e.topic)}</div>
         <div class="mini-body">${escapeHtml(snippet(e.plain))}</div>
       </article>`
@@ -2082,7 +2108,7 @@ async function refreshAnalysisPane() {
         .slice(0, 4)
         .map(
           (e) => `
-      <article class="mini-entry" data-kind="dict" data-path="${escapeAttr(e.modulePath)}" data-topic="${escapeAttr(e.topic)}">
+      <article class="mini-entry" role="button" tabindex="0" data-kind="dict" data-path="${escapeAttr(e.modulePath)}" data-topic="${escapeAttr(e.topic)}">
         <div class="mini-meta">${escapeHtml(e.moduleAbbr)} · ${escapeHtml(e.topic)}</div>
         <div class="mini-body">${escapeHtml(snippet(e.plain))}</div>
       </article>`
@@ -2121,12 +2147,11 @@ function fillChapters() {
 }
 function updateLocationLabel() {
   syncNavPickers();
-  const m = state.modules.find((x) => x.path === state.biblePath);
-  $("#location-label").textContent = `${bookName(state.book)} ${state.chapter}:${state.verse}${
-    m ? ` · ${m.abbreviation}` : ""
-  }`;
   $("#btn-verse-pick").textContent = String(state.verse);
-  $("#chapter-heading").textContent = `${bookName(state.book)} ${state.chapter}:${state.verse}`;
+  $("#btn-verse-pick").setAttribute("aria-label", `Versículo ${state.verse}`);
+  $("#chapter-heading").innerHTML = `<span class="ph-name">${escapeHtml(bookName(state.book))}</span> <span class="ph-ref">${escapeHtml(
+    `${state.chapter}:${state.verse}`
+  )}</span>`;
   const stepLabel = $("#verse-stepper-label");
   if (stepLabel) stepLabel.textContent = `v.${state.verse}`;
   const stepPrev = $("#btn-verse-prev");
@@ -2365,12 +2390,15 @@ function applyMarksToVerseEl(el, book, chapter, verse) {
   if (mark.underline) el.classList.add("mark-underline");
 }
 
+const lessMotion = () => !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 async function reloadChapter() {
   state.selectedVerses = new Set([state.verse]); // only the current verse is drawn as selected
   updateLocationLabel();
   const root = $("#bible-content");
   if (!state.biblePath) {
     root.innerHTML = `<div class="empty-state">Seleccione una carpeta de módulos y una Biblia.</div>`;
+    syncReaderPage();
     return;
   }
   root.innerHTML = `<div class="empty-state soft">Cargando…</div>`;
@@ -2395,12 +2423,12 @@ async function reloadChapter() {
     renderError(root, e, state.mode === "paralela" ? "" : state.biblePath);
   }
   if (!isCurrent()) return;
+  syncReaderPage();
+  if (bookOn()) layoutBook({ show: "verse" }); // at once: the first thing painted is the right page
   requestAnimationFrame(() => {
-    const el = root.querySelector(`.verse[data-verse="${state.verse}"]`);
-    if (el) {
-      el.classList.add("selected");
-      el.scrollIntoView({ block: "center", behavior: "smooth" });
-    }
+    const els = verseEls(state.verse);
+    els.forEach((el) => el.classList.add("selected"));
+    if (els.length && !bookOn()) els[0].scrollIntoView({ block: "center", behavior: lessMotion() ? "auto" : "smooth" });
   });
   // Sync notes
   const notes = $("#notes-side");
@@ -2432,6 +2460,24 @@ function titlesBlockHtml(lines, data, vn) {
   return `<div class="vtitles" data-verse="${vn}" data-book="${data.book}" data-chapter="${data.chapter}">${lines.join("")}</div>`;
 }
 
+/**
+ * Footnote letters some Bibles keep glued to the text as «masa.(A)»: set as small raised marks, as
+ * in the module, and never offered as the word «a». Only capitals right after a letter, a sign or a
+ * closing tag, and the ones after those («(A) (B)»); «(A)» on its own and parentheses with words stay
+ * as they are.
+ */
+const RE_NOTE_LETTERS = /([^\s(<>]|<\/[a-z]+>)((?:\([A-ZÑ]{1,2}\))(?: ?\([A-ZÑ]{1,2}\))*)/g;
+const markNoteLetters = (html) =>
+  String(html || "").replace(RE_NOTE_LETTERS, (_, before, notes) => before + notes.replace(/\([^)]+\)/g, '<sup class="fn note">$&</sup>'));
+
+/** The chapter's opening, like a printed one: the book's name over a big number. */
+function chapterOpeningHtml(data) {
+  const name = bookName(data.book);
+  return `<div class="ch-open" role="heading" aria-level="2" aria-label="${escapeAttr(`${name} ${data.chapter}`)}"><span class="ch-book">${escapeHtml(
+    name
+  )}</span><span class="ch-num">${data.chapter}</span></div>`;
+}
+
 function renderReading(root, data) {
   if (!data.verses?.length) {
     root.innerHTML = `<div class="empty-state">Capítulo vacío o no disponible en este módulo.</div>`;
@@ -2439,25 +2485,30 @@ function renderReading(root, data) {
   }
   let pendingNext = [];
   let html = data.verses
-    .map((v, idx) => {
-      const body = tokenizeWords(v.html);
-      const first = idx === 0 ? " first-verse" : "";
+    .map((v) => {
+      const body = tokenizeWords(markNoteLetters(v.html));
       const titles = verseTitles(v);
       const heads = pendingNext.concat(titles.filter((t) => t.kind !== "next").map(titleLineHtml));
       pendingNext = titles.filter((t) => t.kind === "next").map(titleLineHtml);
-      return `${titlesBlockHtml(heads, data, v.verse)}<p class="verse${first}" data-verse="${v.verse}" data-book="${data.book}" data-chapter="${data.chapter}">
+      return `${titlesBlockHtml(heads, data, v.verse)}<p class="verse" data-verse="${v.verse}" data-book="${data.book}" data-chapter="${data.chapter}">
         <sup class="verse-num" data-verse="${v.verse}">${v.verse}</sup><span class="verse-body">${body}</span>
       </p>`;
     })
     .join("");
   // A title the last verse carries for the next chapter: shown at the end, not hidden.
   if (pendingNext.length) html += titlesBlockHtml(pendingNext, data, data.verses[data.verses.length - 1].verse);
-  root.innerHTML = html;
+  root.innerHTML = chapterOpeningHtml(data) + html;
   $$(".verse", root).forEach((el) => {
     applyMarksToVerseEl(el, data.book, data.chapter, Number(el.dataset.verse));
   });
 }
 
+/** English rather than Spanish, by the commonest words of a chapter's first verses. */
+function readsEnglish(verses) {
+  const text = (verses || []).slice(0, 20).map((v) => v.plain || "").join(" ");
+  const count = (words) => (text.match(words) || []).length;
+  return count(/\b(the|and|of|that)\b/gi) > count(/\b(de|que|los|las|el)\b/gi);
+}
 async function renderParallel(root, isCurrent = () => true) {
   const paths = [state.biblePath, state.parallel1, state.parallel2].filter(Boolean);
   const unique = [...new Set(paths)];
@@ -2475,6 +2526,7 @@ async function renderParallel(root, isCurrent = () => true) {
     })
   );
   if (!isCurrent()) return;
+  state.chapterData = chapters[0]; // «Copiar» takes the verse's text from here
   // Each column remembers its own module: a tap there resolves against that Bible (ISS-35/36).
   const colPaths = unique;
   const maps = chapters.map((c) => {
@@ -2482,6 +2534,8 @@ async function renderParallel(root, isCurrent = () => true) {
     (c.verses || []).forEach((v) => m.set(v.verse, v));
     return m;
   });
+  // The page is in Spanish; an English Bible takes its hyphens from English
+  const langs = chapters.map((c) => (readsEnglish(c.verses) ? ' lang="en"' : ""));
   const headers = chapters
     .map((c) => `<th title="${escapeAttr(c.title || "")}">${escapeHtml(c.abbreviation || "?")}</th>`)
     .join("");
@@ -2498,14 +2552,468 @@ async function renderParallel(root, isCurrent = () => true) {
         const t = verseTitles(v);
         const top = t.filter((x) => x.kind !== "next").map(titleLineHtml).join("");
         const end = t.filter((x) => x.kind === "next").map(titleLineHtml).join("");
-        return `<td class="verse" data-verse="${vn}" data-module="${escapeAttr(colPaths[i])}">${
-          v ? `${top}<span class="verse-body">${tokenizeWords(v.html)}</span>${end}` : "—"
+        return `<td class="verse"${langs[i]} data-verse="${vn}" data-module="${escapeAttr(colPaths[i])}">${
+          v ? `${top}<span class="verse-body">${tokenizeWords(markNoteLetters(v.html))}</span>${end}` : "—"
         }</td>`;
       })
       .join("");
     rows += `<tr data-verse="${vn}"><td class="vnum" data-verse="${vn}">${vn}</td>${cells}</tr>`;
   }
-  root.innerHTML = `<table class="parallel-table"><thead><tr><th>#</th>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+  root.innerHTML = `<table class="parallel-table" data-bibles="${chapters.length}"><thead><tr><th>#</th>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+  sorted.forEach(paintMarks);
+}
+
+// —— «Libro» (2026-12-23): the chapter as a book, like the iPhone's ——
+// #bible-content becomes a row of text columns as tall as a page (CSS multi-column); #book-clip is
+// the window that shows one spread of it, and a turn moves the row by whole pages. layoutBook
+// measures the stage and leaves whole-pixel numbers on it for the CSS («Libro» in styles.v7.css).
+// Without a real layout (hidden tab, tests) nothing is measured and the text stays as it is.
+const bookView = {
+  cols: 2, // pages on screen
+  pitch: 0, // one page of text to the next, px
+  pages: 0, // pages the chapter fills
+  page: 0, // first page on screen
+  spans: [], // { verse, from, to }: the pages each verse starts and ends on
+  place: 0, // verse that keeps its page through a resize or a new font; 0 = the page's own
+  chosen: "", // the chosen verse when a page was last shown: another one opens its own page
+  left: null, // where the scrolling view was put when the book was left: { verse, chosen, top }
+  enter: 0, // a chapter reached by turning a page: 1 forward, -1 back (opens on its last page)
+  to: null, // that chapter: { book, chapter }
+  turning: false,
+};
+const bookOn = () => $(".reader-pane")?.dataset.page === "book";
+
+/** Pages side by side on a stage `width` px wide with text of `size` px, all in whole pixels. */
+function bookMeasures(width, size) {
+  const EDGE = 12; // the page edges are drawn outside the paper
+  const room = Math.max(0, Math.floor(width) - 2 * EDGE);
+  const half = Math.floor(room / 2);
+  const margin = (page) => Math.round(Math.min(64, Math.max(36, page * 0.09)));
+  // Two pages when each keeps lines of at least 18.5 em (about 40 letters), else one.
+  const cols = half - 2 * margin(half) >= 18.5 * size ? 2 : 1;
+  const page = cols === 2 ? half : room;
+  const m = margin(page);
+  const cw = Math.max(1, Math.min(Math.round((cols === 2 ? 34 : 36) * size), page - 2 * m));
+  const pw = cw + 2 * m;
+  return { cols, m, cw, cg: 2 * m, pw, bw: pw * cols, bl: Math.max(0, Math.floor((width - pw * cols) / 2)) };
+}
+/** First page of the spread that shows `page`. */
+const spreadOf = (page, cols) => Math.floor(Math.max(0, page) / cols) * cols;
+/** «Quedan 11 págs. en el capítulo», same words as the iPhone. */
+function pagesLeftLabel(pages) {
+  if (pages < 1) return "Fin del capítulo";
+  return pages === 1 ? "Queda 1 pág. en el capítulo" : `Quedan ${pages} págs. en el capítulo`;
+}
+/** Percent of the book read when this spread is done (whole chapters count alike, as on the iPhone). */
+function bookPercent(chapter, chapters, spread, spreads) {
+  if (chapters < 1 || spreads < 1) return 0;
+  const done = Math.min(Math.max(chapter, 1), chapters) - 1;
+  const inChapter = (Math.min(Math.max(spread, 0), spreads - 1) + 1) / spreads;
+  return Math.min(100, Math.max(0, Math.floor(((done + inChapter) / chapters) * 100)));
+}
+/** «Gálatas 5:1–12» for the verses with text on `page`; «Gálatas 5» for a page without any. */
+function runningHead(name, chapter, spans, page) {
+  const on = spans.filter((s) => s.from <= page && s.to >= page);
+  if (!on.length) return `${name} ${chapter}`;
+  const a = on[0].verse;
+  const b = on[on.length - 1].verse;
+  return `${name} ${chapter}:${a === b ? a : `${a}–${b}`}`;
+}
+/** The chapter before or after the open one, across books; null at Génesis 1 and Apocalipsis 22. */
+function neighbourChapter(dir) {
+  const b = state.book;
+  const c = state.chapter;
+  if (dir > 0) return c < bookChapters(b) ? { book: b, chapter: c + 1 } : b < 66 ? { book: b + 1, chapter: 1 } : null;
+  return c > 1 ? { book: b, chapter: c - 1 } : b > 1 ? { book: b - 1, chapter: bookChapters(b - 1) } : null;
+}
+
+function setCssVar(el, name, value) {
+  if (el && el.style && typeof el.style.setProperty === "function") el.style.setProperty(name, value);
+}
+
+/** Lectura | Paralela: paint the one that is on. */
+function syncModeToggle() {
+  $$(".mode-btn").forEach((b) => {
+    const on = b.dataset.mode === state.mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  $(".mode-toggle")?.setAttribute("data-mode", state.mode);
+}
+/** What the reader pane shows: 'book' or 'scroll' (Lectura), 'wide' (Paralela), 'study' (other tabs). */
+function syncReaderPage() {
+  const pane = $(".reader-pane");
+  if (!pane) return;
+  let page = "study";
+  if (state.workspace === "biblia") {
+    if (state.mode === "paralela") page = "wide";
+    // A message (no module, an error) is not a book
+    else page = state.readView === "book" && $("#bible-content .verse") ? "book" : "scroll";
+  }
+  pane.dataset.page = page;
+  pane.dataset.look = state.bookLook;
+}
+
+const chosenVerse = () => `${state.book}:${state.chapter}:${state.verse}`;
+/**
+ * Lay the chapter out in pages. `show`: "verse" opens the chosen verse's page; "place" keeps the
+ * reader where they were (new size, font, width); "back", from another tab, does that too unless
+ * another verse was chosen there.
+ */
+function layoutBook({ show = "place" } = {}) {
+  const stage = $("#book-stage");
+  const content = $("#bible-content");
+  if (!stage || !content || !bookOn()) return;
+  const width = stage.clientWidth;
+  if (!(width > 0) || !(stage.clientHeight > 0)) return;
+  if (show === "back" && bookView.chosen === chosenVerse()) show = "place";
+  if (show === "place" && (!bookView.place || bookView.chosen !== chosenVerse())) bookView.place = verseInView();
+  const g = bookMeasures(width, state.readSize);
+  for (const k of ["bl", "bw", "pw", "m", "cw", "cg"]) setCssVar(stage, `--${k}`, `${g[k]}px`);
+  setCssVar(stage, "--cols", String(g.cols));
+  bookView.cols = g.cols;
+  bookView.page = spreadOf(bookView.page, g.cols); // one page side by side with another now, or alone
+  bookView.pitch = g.cw + g.cg;
+  stage.classList.add("ready");
+  $("#book-paper").dataset.cols = String(g.cols);
+
+  const pageOf = (el) =>
+    Math.max(0, Math.floor((el.getBoundingClientRect().left - content.getBoundingClientRect().left + 1) / bookView.pitch));
+  // Clean page ends, from the first page on. A section title never stays alone at the foot of a
+  // page: it goes over with its verse. A verse is not cut so that a single line goes over (WebKit
+  // leaves that line of a three-line verse in spite of `widows`).
+  const blocks = $$(".vtitles, .verse", content);
+  blocks.forEach((b) => b.classList.remove("next-page", "uncut"));
+  const line = parseFloat(getComputedStyle(content).lineHeight) || 1.6 * state.readSize;
+  const keepWithVerse = (title) => {
+    if (!title || !title.classList.contains("vtitles")) return;
+    const num = title.nextElementSibling && title.nextElementSibling.querySelector(".verse-num");
+    if (num && pageOf(num) !== pageOf(title)) title.classList.add("next-page");
+  };
+  for (const b of blocks) {
+    keepWithVerse(b);
+    if (!b.classList.contains("verse")) continue;
+    const parts = b.getClientRects(); // one box per page the verse is on
+    if (parts.length < 2 || parts[parts.length - 1].height >= 1.6 * line) continue;
+    b.classList.add("uncut");
+    keepWithVerse(b.previousElementSibling); // the verse may have gone over without its title
+  }
+  bookView.spans = $$(".verse", content).map((v) => {
+    const from = pageOf(v.querySelector(".verse-num") || v);
+    const words = v.getElementsByClassName("word");
+    return { verse: Number(v.dataset.verse), from, to: words.length ? Math.max(from, pageOf(words[words.length - 1])) : from };
+  });
+  // The chapter's opening goes with its first verse, also when very large letters part them
+  if (bookView.spans.length) bookView.spans[0].from = 0;
+  const last = content.lastElementChild;
+  bookView.pages = Math.max(0, ...bookView.spans.map((s) => s.to), last ? pageOf(last) : 0) + 1;
+
+  // Another chapter may have been picked while the one turned to was on its way
+  const { to } = bookView;
+  const dir = to && to.book === state.book && to.chapter === state.chapter ? bookView.enter : 0;
+  bookView.enter = 0;
+  const pageOfVerse = (verse) => (bookView.spans.find((s) => s.verse === verse) || { from: 0 }).from;
+  if (show === "place") {
+    // A verse that runs over the end of a page is read on both: the open one stays
+    const at = bookView.spans.find((s) => s.verse === bookView.place);
+    const open = at && at.to >= bookView.page && at.from < bookView.page + g.cols;
+    return showPage(open ? bookView.page : pageOfVerse(bookView.place));
+  }
+  bookView.place = 0;
+  if (dir < 0) return showPage(bookView.pages - 1, { dir });
+  if (show === "back" && versesInView().some((s) => s.verse === state.verse)) return showPage(bookView.page);
+  showPage(pageOfVerse(state.verse), { dir });
+}
+let bookFrame = 0;
+/** Width, size, font or look changed: lay out again in the next frame, keeping the reader's place. */
+function relayoutBook() {
+  if (bookFrame || !bookOn()) return;
+  bookFrame = requestAnimationFrame(() => {
+    bookFrame = 0;
+    layoutBook();
+  });
+}
+
+const versesInView = () =>
+  bookView.spans.filter((s) => s.to >= bookView.page && s.from < bookView.page + bookView.cols);
+/**
+ * The verse that stands for the reader's place: the chosen one if in view, else the one the page
+ * was opened for, else the first to start there.
+ */
+function verseInView() {
+  const on = versesInView();
+  const seen = (verse) => on.some((s) => s.verse === verse);
+  if (!on.length || seen(state.verse)) return state.verse;
+  if (seen(bookView.place)) return bookView.place;
+  return (on.find((s) => s.from >= bookView.page) || on[0]).verse;
+}
+
+function showPage(page, { dir = 0 } = {}) {
+  const v = bookView;
+  v.page = Math.min(spreadOf(page, v.cols), spreadOf(v.pages - 1, v.cols));
+  v.chosen = chosenVerse();
+  setCssVar($("#book-stage"), "--x", `${v.page * v.pitch}px`);
+
+  const name = bookName(state.book);
+  $$("#book-heads .book-head").forEach((el, i) => {
+    const p = v.page + i;
+    // The page with the chapter's opening needs no head
+    el.textContent = p === 0 || p >= v.pages || i >= v.cols ? "" : runningHead(name, state.chapter, v.spans, p);
+  });
+  $("#book-left").textContent = pagesLeftLabel(v.pages - v.page - v.cols);
+  const percent = bookPercent(state.chapter, bookChapters(state.book), v.page / v.cols, Math.ceil(v.pages / v.cols));
+  $("#book-percent").textContent = `${percent}%`;
+  setCssVar($("#book-foot"), "--read", `${percent}%`);
+  // Papel: the pages already read pile up at the left, the ones to come thin out at the right
+  $("#book-paper").dataset.left = String(1 + Math.round((percent / 100) * 3));
+
+  const atStart = v.page === 0;
+  const atEnd = v.page + v.cols >= v.pages;
+  $("#btn-page-prev").disabled = atStart && !neighbourChapter(-1);
+  $("#btn-page-next").disabled = atEnd && !neighbourChapter(1);
+  const say = (btn, text, key) => {
+    btn.title = `${text} (${key})`;
+    btn.setAttribute("aria-label", text);
+  };
+  say($("#btn-page-prev"), atStart ? "Capítulo anterior" : "Página anterior", "←");
+  say($("#btn-page-next"), atEnd ? "Capítulo siguiente" : "Página siguiente", "→");
+  if (dir) slidePageIn(dir);
+}
+/** The new page comes in from the side it was turned from; the paper stays still. */
+function slidePageIn(dir) {
+  const clip = $("#book-clip");
+  if (!clip || typeof clip.animate !== "function") return;
+  if (lessMotion()) return;
+  if (bookView.anim) bookView.anim.cancel();
+  bookView.anim = clip.animate(
+    [
+      { opacity: 0, transform: `translateX(${dir * 18}px)` },
+      { opacity: 1, transform: "none" },
+    ],
+    { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+  );
+}
+/**
+ * One spread on or back. The chosen verse stays chosen. Past the last page the next chapter opens;
+ * before the first one, the previous chapter at its last page.
+ */
+async function turnPage(dir) {
+  const v = bookView;
+  if (!bookOn() || !v.pages || v.turning) return;
+  if (!$("#bible-content .verse")) return; // still loading: these are the pages of the chapter before
+  hideCtx(); // its verse may leave the page
+  v.place = 0;
+  const page = v.page + dir * v.cols;
+  if (page >= 0 && page < v.pages) return showPage(page, { dir });
+  const to = neighbourChapter(dir);
+  if (!to) return;
+  v.turning = true;
+  const { book, chapter } = state;
+  try {
+    const verse = dir > 0 ? 1 : (await verseCountOf(to.book, to.chapter)) || 1;
+    if (state.book !== book || state.chapter !== chapter) return; // another one was picked meanwhile
+    Object.assign(v, { enter: dir, to });
+    await goTo(to.book, to.chapter, verse);
+  } finally {
+    v.enter = 0;
+    v.turning = false;
+  }
+}
+/** ← → turn, and the space bar and page keys; never while typing or with a panel open. */
+function onBookKey(e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  const within = (sel) => !!t && typeof t.closest === "function" && !!t.closest(sel);
+  if (within("input, textarea, select, [contenteditable]") || !$("#overlay").classList.contains("hidden")) return;
+  let dir = 0;
+  if (e.key === " ") dir = within("button, a, [role=button]") ? 0 : e.shiftKey ? -1 : 1;
+  else if (e.shiftKey) return;
+  else if (e.key === "ArrowRight" || e.key === "PageDown") dir = 1;
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") dir = -1;
+  if (!dir) return;
+  e.preventDefault();
+  turnPage(dir);
+}
+/**
+ * Trackpad or wheel: one swipe turns one page, and the rest of it (the fingers' glide) is ignored
+ * until it stops, unless a new swipe begins over it: the other way, or fast again after slowing down.
+ * It takes two events in a row to tell: a single odd one (short, or several that arrived as one when
+ * the Mac was busy) is part of the same swipe.
+ */
+const bookWheel = { x: 0, y: 0, axis: "", dir: 0, peak: 0, low: 0, last: 0, back: false, timer: 0 };
+function onBookWheel(e) {
+  if (!bookOn() || e.ctrlKey) return;
+  e.preventDefault();
+  const w = bookWheel;
+  const speed = Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY));
+  const fresh = () => Object.assign(w, { x: 0, y: 0, dir: 0 });
+  clearTimeout(w.timer);
+  w.timer = setTimeout(fresh, 160);
+  if (w.dir) {
+    const slower = Math.min(speed, w.last);
+    const faster = Math.max(speed, w.last);
+    w.last = speed;
+    w.peak = Math.max(w.peak, speed);
+    if (faster < w.peak * 0.5) w.low = Math.min(w.low, faster);
+    const again = slower >= 9 && slower > w.low * 2;
+    const wasBack = w.back;
+    w.back = e[w.axis] * w.dir <= -3 && Math.abs(e[w.axis]) === speed;
+    if (!again && !(wasBack && w.back)) return;
+    fresh();
+  }
+  // A mouse wheel moves in notches, 4.0002 px for a slow one: each is a page. A trackpad sends whole px.
+  const step = (d) => (!Number.isInteger(d) && Math.abs(d) > 3 ? Math.sign(d) * 36 : d);
+  w.x += step(e.deltaX);
+  w.y += step(e.deltaY);
+  w.axis = Math.abs(w.x) > Math.abs(w.y) ? "deltaX" : "deltaY";
+  const sum = w.axis === "deltaX" ? w.x : w.y;
+  if (Math.abs(sum) < 36) return;
+  Object.assign(w, { dir: Math.sign(sum), peak: speed, low: Infinity, last: speed, back: false });
+  turnPage(w.dir);
+}
+
+// —— «Apariencia»: text size, view and book look (themes and fonts are above) ——
+function saveSetting(key, value) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch (err) {
+    console.warn("No se pudo guardar la apariencia:", err);
+  }
+}
+/** Bible text in px (study text follows, 2 px smaller); anything unreadable → the normal size. */
+function applyReadSize(px, { save = true } = {}) {
+  const n = Math.round(Number(px));
+  const size = n >= READ_SIZE.min && n <= READ_SIZE.max ? n : READ_SIZE.normal;
+  state.readSize = size;
+  holdPlace(() => setCssVar(document.documentElement, "--read-size", `${size}px`));
+  if (save) saveSetting(LS.readSize, size);
+  syncAppearance();
+  relayoutBook();
+}
+/**
+ * «Desplazamiento» and Paralela: the chosen verse if it is on screen, else the first to start in the
+ * upper half (a long one may fill it).
+ */
+function verseOnScreen() {
+  const box = $("#bible-content").getBoundingClientRect();
+  const on = $$("#bible-content .verse")
+    .map((v) => ({ verse: Number(v.dataset.verse), at: v.getBoundingClientRect() }))
+    .filter(({ at }) => at.height > 0 && at.bottom > box.top + 8 && at.top < box.bottom);
+  if (!on.length || on.some((v) => v.verse === state.verse)) return state.verse;
+  return (on.find(({ at }) => at.top > box.top - 8 && at.top < (box.top + box.bottom) / 2) || on[0]).verse;
+}
+/**
+ * `change` gives the text other letters. In the panes that scroll, what is being read stays where it
+ * is on screen: the verse above in the Bible, the part at the top edge in a note. A chapter at its
+ * very top stays there, unless its chosen verse would go out of sight. (layoutBook does this for
+ * the pages of «Libro».)
+ */
+function holdPlace(change) {
+  const box = (el) => el.getBoundingClientRect();
+  const bible = $("#bible-content");
+  const study = $("#study-content");
+  const verse = bookOn() ? null : $(`.verse[data-verse="${verseOnScreen()}"]`, bible);
+  const note = study.scrollTop > 0 ? $$(".study-body", study).find((b) => box(b).bottom > box(study).top) : null;
+  const top = verse ? box(verse).top : 0;
+  const from = note ? box(note).top - box(study).top : 0; // above 0: it starts below the edge, under a card or a heading
+  const gone = from < 0 ? -from / box(note).height : 0;
+  change();
+  if (verse && (bible.scrollTop > 0 || box(verse).bottom > box(bible).bottom)) bible.scrollTop += box(verse).top - top;
+  if (note) study.scrollTop += box(note).top + gone * box(note).height - box(study).top - Math.max(from, 0);
+}
+/** «Libro» or «Desplazamiento», staying at the verse being read. */
+function applyReadView(view) {
+  const wasBook = bookOn();
+  const content = $("#bible-content");
+  // The end of a chapter cannot scroll to the top: if nothing moved, the book opens where it was left
+  const { left } = bookView;
+  const unmoved = left && left.chosen === chosenVerse() && left.top === content.scrollTop;
+  const verse = wasBook ? verseInView() : unmoved ? left.verse : verseOnScreen();
+  state.readView = view === "book" ? "book" : "scroll";
+  saveSetting(LS.readView, state.readView);
+  syncReaderPage();
+  syncAppearance();
+  if (bookOn()) {
+    Object.assign(bookView, { place: verse, chosen: chosenVerse() });
+    layoutBook();
+  } else if (wasBook) {
+    // A verse only passed by goes to the top, where verseOnScreen finds it again
+    const block = verse === state.verse ? "center" : "start";
+    $(`#bible-content .verse[data-verse="${verse}"]`)?.scrollIntoView({ block });
+    bookView.left = { verse, chosen: chosenVerse(), top: content.scrollTop };
+  }
+}
+/** Picking a look opens the book: there is nothing to see of it in the scrolling view. */
+function applyBookLook(id) {
+  if (!BOOK_LOOKS.some((l) => l.id === id)) return;
+  state.bookLook = id;
+  saveSetting(LS.bookLook, id);
+  if (state.readView !== "book") return applyReadView("book");
+  syncReaderPage();
+  syncAppearance();
+  relayoutBook();
+}
+/** Four small open books (drawn by the CSS in the theme's own colours). */
+function renderLookGrid() {
+  const grid = $("#look-grid");
+  if (!grid) return;
+  const page = (n) => `<span class="look-page">${n ? `<b>${n}</b>` : "<i></i><i></i>"}<i></i><i></i><i></i><i></i></span>`;
+  grid.innerHTML = BOOK_LOOKS.map(
+    (l) =>
+      `<button type="button" class="look-card" data-look="${l.id}" aria-pressed="false"><span class="look-pic ${l.id}" aria-hidden="true">${page(
+        5
+      )}${page(0)}</span><span class="look-name">${escapeHtml(l.label)}</span></button>`
+  ).join("");
+}
+/** Paint what is chosen in the panel. */
+function syncAppearance() {
+  const { min, max, quick } = READ_SIZE;
+  const range = $("#read-size");
+  if (range) {
+    range.value = String(state.readSize);
+    setCssVar(range, "--fill", `${((state.readSize - min) / (max - min)) * 100}%`);
+    range.setAttribute("aria-valuetext", `${state.readSize} puntos`);
+  }
+  const dots = $("#size-dots");
+  if (dots && !dots.children.length) {
+    dots.innerHTML = quick
+      .map((n) => `<button type="button" class="size-dot" data-size="${n}" aria-label="Tamaño ${n}">${n}</button>`)
+      .join("");
+  }
+  const press = (sel, key, value) =>
+    $$(sel).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[key]) === String(value) ? "true" : "false"));
+  press("#size-dots .size-dot", "size", state.readSize);
+  press("#view-pills .ap-pill", "view", state.readView);
+  press("#look-grid .look-card", "look", state.readView === "book" ? state.bookLook : "");
+}
+function bindAppearance() {
+  const pick = (id, sel, key, apply) => {
+    const box = $(id);
+    if (box)
+      box.onclick = (e) => {
+        const btn = e.target.closest(sel);
+        if (btn) apply(btn.dataset[key]);
+      };
+  };
+  pick("#size-dots", ".size-dot", "size", applyReadSize);
+  pick("#view-pills", ".ap-pill", "view", applyReadView);
+  pick("#look-grid", ".look-card", "look", applyBookLook);
+  const range = $("#read-size");
+  if (range) range.oninput = () => applyReadSize(range.value);
+}
+function bindBook() {
+  $("#btn-page-prev").onclick = () => turnPage(-1);
+  $("#btn-page-next").onclick = () => turnPage(1);
+  const stage = $("#book-stage");
+  stage.addEventListener("wheel", onBookWheel, { passive: false });
+  // Dragging a selection to the edge can scroll the window over the text: put it back.
+  const clip = $("#book-clip");
+  clip.addEventListener("scroll", () => {
+    if (bookOn() && (clip.scrollLeft || clip.scrollTop)) clip.scrollLeft = clip.scrollTop = 0;
+  });
+  if (typeof ResizeObserver === "function") new ResizeObserver(relayoutBook).observe(stage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayoutBook).catch(() => {});
+  document.fonts?.addEventListener?.("loadingdone", relayoutBook); // a font picked just now
 }
 
 // —— Interlinking in HTML ——
@@ -2603,6 +3111,14 @@ function foldGreek(w) {
  * Linkify study HTML. ctx = { book, chapter } from current navigation for relative refs.
  * Uses placeholders so relative "1:5" does not re-match labels of full refs.
  */
+/**
+ * A module's text ready to read: linked, and with a little air where its paragraphs end (line
+ * breaks). Breaks in a row are one gap that grows with them, and copy as as many line breaks.
+ */
+function studyBodyHtml(html, at) {
+  const gap = (breaks) => `<span class="par">${"<br>".repeat(breaks.match(/<br/gi).length - 1)}</span>`;
+  return `<div class="study-body">${linkifyHtml(html, at).replace(/<br\s*\/?>(?:\s*<br\s*\/?>)*/gi, gap)}</div>`;
+}
 function linkifyHtml(html, ctx = null) {
   if (!html) return "";
   const context = ctx || { book: state.book, chapter: state.chapter };
@@ -2837,7 +3353,7 @@ function cleanQueryWord(word) {
  */
 async function interconnectWord(
   word,
-  { openDict = false, stay = false, render = true, at = null, typed = false } = {}
+  { openDict = false, stay = false, render = true, at = null, typed = false, label = "" } = {}
 ) {
   const w = cleanQueryWord(word);
   if (!w) return;
@@ -2868,6 +3384,7 @@ async function interconnectWord(
   if (tagged.length) origin.taggedStrongs = tagged;
   if (typed || (at && at.typed)) origin.typed = true;
   state.selectedWord = w;
+  state.tappedAs = label ? { key: w, text: label } : null;
   state.wordLinks = null;
   state.wordOrigin = origin;
   state.lexTopic = null;
@@ -2880,7 +3397,6 @@ async function interconnectWord(
   if (dq) dq.value = w;
 
   updateContextBar();
-  $("#sel-info").textContent = `Palabra: ${w}`;
   // The Comentario side pane depends on the verse, not the word: don't refetch it per word.
   const wordPane = () => (state.workspace === "comentario" ? null : refreshAnalysisPane());
   try {
@@ -2988,7 +3504,6 @@ function clearWordSelection() {
   state.lastStrong = "";
   const dq = $("#dict-query");
   if (dq) dq.value = "";
-  $("#sel-info").textContent = "";
   $$(".word.word-selected, .word-like.word-selected").forEach((el) =>
     el.classList.remove("word-selected")
   );
@@ -3089,7 +3604,7 @@ async function loadStudyView() {
     state.renderedKey = "";
     content.innerHTML =
       ws === "devocional"
-        ? `<div class="empty-state soft">No hay devocionales en la carpeta de módulos.<br/>Los devocionales de e-Sword (<strong>.devi</strong>) traen una lectura para cada día del año: cópielos a la carpeta y use «Actualizar lista de módulos» en ⚙ Ajustes.</div>`
+        ? `<div class="empty-state soft">No hay devocionales en la carpeta de módulos.<br/>Los devocionales de e-Sword (<strong>.devi</strong>) traen una lectura para cada día del año: cópielos a la carpeta y use «Actualizar lista de módulos» en Ajustes.</div>`
         : `<div class="empty-state soft">No hay módulos de este tipo en la carpeta.</div>`;
     if (ws === "devocional") await refreshAnalysisPane();
     return;
@@ -3190,7 +3705,7 @@ async function renderDevotionalView(content, module, isCurrent = () => true) {
     html += `
       <article class="study-entry devotional-entry">
         <div class="topic">${escapeHtml(label)}</div>
-        <div class="study-body">${linkifyHtml(entry.html, { book: state.book, chapter: state.chapter })}</div>
+        ${studyBodyHtml(entry.html, { book: state.book, chapter: state.chapter })}
       </article>`;
   content.innerHTML = html;
   normalizeBibleRefElements(content);
@@ -3324,7 +3839,7 @@ async function renderCommentaryView(content, module, isCurrent = () => true) {
       (e) => `
         <article class="study-entry${chapterFallback ? " is-chapter-fallback" : ""}">
           <div class="scope-label">${escapeHtml(e.label || SCOPE_ES[e.scope] || "")}</div>
-          <div class="study-body">${linkifyHtml(e.html, { book: at.book, chapter: at.chapter })}</div>
+          ${studyBodyHtml(e.html, { book: at.book, chapter: at.chapter })}
         </article>`
     )
     .join("");
@@ -3441,7 +3956,7 @@ function dictIndexRowHtml(r, isFocus, selected) {
 }
 
 const dictIndexMarker = (q) =>
-  `<div class="dict-index-marker" title="${escapeAttr(`Aquí iría «${q}»: no es un tema de este diccionario`)}">▸ ${escapeHtml(q)}</div>`;
+  `<div class="dict-index-marker" title="${escapeAttr(`Aquí iría «${shownWord(q)}»: no es un tema de este diccionario`)}">▸ ${escapeHtml(shownWord(q))}</div>`;
 
 function paintDictIndex({ scrollTo = "" } = {}) {
   const nav = $("#dict-index");
@@ -3624,7 +4139,7 @@ async function openDictTopic(rowid, topic) {
   // «Volver» goes back to what the tab was showing: the Léxico's Strong number or word.
   const q = (lexicon ? strongCode(state.lastStrong) || state.selectedWord || "" : state.selectedWord || "").trim();
   let html = `<div class="study-banner">${lexicon ? "Léxico" : "Diccionario"} · ${escapeHtml(abbr)} · ${escapeHtml(topic)}</div>`;
-  if (q) html += `<div class="dict-browse-bar"><button type="button" class="glass-btn compact" id="btn-dict-back">← Volver a «${escapeHtml(q)}»</button></div>`;
+  if (q) html += `<div class="dict-browse-bar"><button type="button" class="glass-btn compact" id="btn-dict-back">← Volver a «${escapeHtml(shownWord(q))}»</button></div>`;
   if (err) html += errorHtml(err, module);
   else if (!entry) html += `<div class="empty-state soft">Este tema no tiene texto en <strong>${escapeHtml(abbr)}</strong>.</div>`;
   else {
@@ -3634,7 +4149,7 @@ async function openDictTopic(rowid, topic) {
       <article class="study-entry">
         <div class="topic">${escapeHtml(entry.topic)}</div>
         ${code ? glossRowHtml(code, "in-entry") : ""}
-        <div class="study-body">${linkifyHtml(entry.html, { book: state.book, chapter: state.chapter })}</div>
+        ${studyBodyHtml(entry.html, { book: state.book, chapter: state.chapter })}
       </article>`;
   }
   setStudyRefreshing(content, false);
@@ -3669,7 +4184,7 @@ async function renderDictionaryView(content, module = state.studyModule, isCurre
 
   const wl = state.wordLinks;
   const abbr = state.modules.find((m) => m.path === module)?.abbreviation || "";
-  let html = `<div class="study-banner">Diccionario · ${escapeHtml(abbr)} · «${escapeHtml(q)}»</div>`;
+  let html = `<div class="study-banner">Diccionario · ${escapeHtml(abbr)} · «${escapeHtml(shownWord(q))}»</div>`;
 
   html += strongBarHtml(
     wl,
@@ -3708,7 +4223,7 @@ async function renderDictionaryView(content, module = state.studyModule, isCurre
     html += `<div class="empty-state soft">Sin resultados en <strong>${escapeHtml(
       abbr
     )}</strong> para «${escapeHtml(
-      q
+      shownWord(q)
     )}». El índice de la izquierda marca dónde iría: elija un tema con un clic, cambie el módulo arriba o revise el panel derecho (otros diccionarios).</div>`;
   } else {
     html += entries
@@ -3716,7 +4231,7 @@ async function renderDictionaryView(content, module = state.studyModule, isCurre
         (e) => `
       <article class="study-entry">
         <div class="topic">${escapeHtml(e.topic)}${strongBridgeNote(e, wl)}</div>
-        <div class="study-body">${linkifyHtml(e.html, { book: state.book, chapter: state.chapter })}</div>
+        ${studyBodyHtml(e.html, { book: state.book, chapter: state.chapter })}
       </article>`
       )
       .join("");
@@ -3841,7 +4356,7 @@ function buildLexiconInterlinearCard(wl) {
   const hit = wl.matchedHit || null;
   const spanish =
     (hit && hit.spanish) ||
-    (wl.word && !/^[HG]\d+$/i.test(wl.word.trim()) ? wl.word : "") ||
+    (wl.word && !/^[HG]\d+$|[\u0370-\u03ff\u1f00-\u1fff\u0590-\u05ff]/i.test(wl.word.trim()) ? wl.word : "") ||
     "";
   let original =
     (hit && hit.original) ||
@@ -3884,7 +4399,7 @@ function buildLexiconInterlinearCard(wl) {
 
   return `
   <article class="lex-card">
-    <div class="lex-card-loc"><span class="lex-pin">📍</span> ${escapeHtml(loc)}
+    <div class="lex-card-loc">${escapeHtml(loc)}
       ${wl.interlinearUsed && (wl.interlinearHits || []).length ? `<span class="lex-badge">Interlineal</span>` : ""}
     </div>
     <div class="lex-card-pair">
@@ -3892,7 +4407,7 @@ function buildLexiconInterlinearCard(wl) {
         <div class="lex-col-label">${escapeHtml(originalLabel)}</div>
         <div class="lex-original ${script === "hebrew" ? "dir-rtl" : ""}" ${
           strong ? `data-strong="${escapeAttr(strong)}" role="button" tabindex="0" title="Ver ${escapeAttr(strong)} en el léxico"` : ""
-        }>${original ? escapeHtml(original) : "—"}</div>
+        }>${original ? escapeHtml(shownWord(original)) : "—"}</div>
         ${
           translit
             ? `<div class="lex-translit" title="Pronunciación">${escapeHtml(translit)}</div>`
@@ -3974,7 +4489,7 @@ async function renderLexiconView(content, module = state.studyModule, isCurrent 
   // other code the backend returned (G25 → G250, G251…) is a «Relacionados» chip.
   const primary = primaryStrongs(wl);
   const related = relatedStrongs(wl, primary);
-  html += strongBarHtml(wl);
+  html += strongBarHtml(wl, "", hitCodes(wl && wl.matchedHit)[0] || primary[0] || "");
 
   // PRIMARY module definition(s). Without any code, the word itself is looked up (Vine-style
   // Spanish lemmas); a code-shaped but invalid query ('H0') is not.
@@ -4047,7 +4562,7 @@ async function renderLexiconView(content, module = state.studyModule, isCurrent 
         (e) => `
       <article class="study-entry">
         <div class="topic">${escapeHtml(e.topic)}</div>
-        <div class="study-body">${linkifyHtml(e.html, { book: state.book, chapter: state.chapter })}</div>
+        ${studyBodyHtml(e.html, { book: state.book, chapter: state.chapter })}
       </article>`
       )
       .join("");
@@ -4294,14 +4809,16 @@ async function actShare() {
   } else await actCopy();
   hideCtx();
 }
+/** Every copy of a verse on the page: one in Lectura, one per Bible in Paralela. */
+const verseEls = (v) => $$(`#bible-content .verse[data-verse="${Number(v)}"]`);
+const paintMarks = (v) => verseEls(v).forEach((el) => applyMarksToVerseEl(el, state.book, state.chapter, v));
 function setHighlight(color) {
   for (const v of selectedVerseNums()) {
     const key = hlKey(state.book, state.chapter, v);
     const cur = state.highlights[key] || {};
     cur.color = color;
     state.highlights[key] = cur;
-    const el = document.querySelector(`.verse[data-verse="${v}"]`);
-    if (el) applyMarksToVerseEl(el, state.book, state.chapter, v);
+    paintMarks(v);
   }
   persistHighlights();
   hideCtx();
@@ -4312,8 +4829,7 @@ function setUnderline() {
     const cur = state.highlights[key] || {};
     cur.underline = !cur.underline;
     state.highlights[key] = cur;
-    const el = document.querySelector(`.verse[data-verse="${v}"]`);
-    if (el) applyMarksToVerseEl(el, state.book, state.chapter, v);
+    paintMarks(v);
   }
   persistHighlights();
   hideCtx();
@@ -4321,15 +4837,14 @@ function setUnderline() {
 function clearMarks() {
   for (const v of selectedVerseNums()) {
     delete state.highlights[hlKey(state.book, state.chapter, v)];
-    const el = document.querySelector(`.verse[data-verse="${v}"]`);
-    if (el) applyMarksToVerseEl(el, state.book, state.chapter, v);
+    paintMarks(v);
   }
   persistHighlights();
   hideCtx();
 }
 
 /** `anchor`: the control it drops down from (Vers. pill, or the reader's location chip). */
-async function openVersePicker(anchor = null) {
+async function openVersePicker(anchor = null, opener = anchor) {
   let count = 30;
   if (state.biblePath) {
     try {
@@ -4347,9 +4862,23 @@ async function openVersePicker(anchor = null) {
     const v = i + 1;
     return `<button type="button" data-v="${v}" class="${v === state.verse ? "active" : ""}">${v}</button>`;
   }).join("");
-  openPanel("#panel-verse-picker", { anchor });
+  openPanel("#panel-verse-picker", { anchor, opener });
+  $("#verse-grid .active")?.scrollIntoView({ block: "center" });
 }
-function openHistory() {
+/** «hoy 9:42», «ayer 21:15», «12 dic 8:05», «3 nov 2025»: when a place was opened. */
+function historyWhen(ts, now = new Date()) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "";
+  const time = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const midnight = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((midnight(now) - midnight(d)) / 86400000);
+  if (days === 0) return `hoy ${time}`;
+  if (days === 1) return `ayer ${time}`;
+  const day = `${d.getDate()} ${MONTHS_ES[d.getMonth()].slice(0, 3)}`;
+  return d.getFullYear() === now.getFullYear() ? `${day} ${time}` : `${day} ${d.getFullYear()}`;
+}
+/** `anchor`: the control it drops down from. */
+function openHistory(anchor = null) {
   const list = $("#history-list");
   if (!state.history.length) {
     list.innerHTML = `<div class="empty-state soft">Aún no hay lugares recientes.</div>`;
@@ -4359,12 +4888,12 @@ function openHistory() {
         (h, i) => `
       <button type="button" class="history-item" data-idx="${i}">
         <span class="h-title">${escapeHtml(h.label)}</span>
-        <span class="h-meta">${new Date(h.ts).toLocaleString()}</span>
+        <span class="h-meta">${escapeHtml(historyWhen(h.ts))}</span>
       </button>`
       )
       .join("");
   }
-  openPanel("#panel-history");
+  openPanel("#panel-history", { anchor });
 }
 
 function updateHistoryButtonTooltip() {
@@ -4372,9 +4901,9 @@ function updateHistoryButtonTooltip() {
   if (!btn) return;
   if (state.history.length > 1) {
     const prev = state.history[1];
-    btn.title = `Último visitado: ${prev.label} (Volver al pasaje anterior)`;
+    btn.title = `Volver a ${prev.label}`;
   } else {
-    btn.title = "Último versículo visitado (Volver al pasaje anterior)";
+    btn.title = "Volver al pasaje anterior";
   }
 }
 
@@ -4404,15 +4933,12 @@ function bindEvents() {
     await refreshWorkspace();
   };
   
-  const goPrev = async () => {
-    if (state.chapter > 1) await goTo(state.book, state.chapter - 1, 1);
-    else if (state.book > 1) await goTo(state.book - 1, bookChapters(state.book - 1), 1);
+  const goNeighbour = async (dir) => {
+    const to = neighbourChapter(dir);
+    if (to) await goTo(to.book, to.chapter, 1);
   };
-  const goNext = async () => {
-    const max = bookChapters(state.book);
-    if (state.chapter < max) await goTo(state.book, state.chapter + 1, 1);
-    else if (state.book < 66) await goTo(state.book + 1, 1, 1);
-  };
+  const goPrev = () => goNeighbour(-1);
+  const goNext = () => goNeighbour(1);
 
   if ($("#btn-prev-ch")) $("#btn-prev-ch").onclick = goPrev;
   if ($("#btn-next-ch")) $("#btn-next-ch").onclick = goNext;
@@ -4429,13 +4955,14 @@ function bindEvents() {
         const prev = state.history[0];
         await goTo(prev.book, prev.chapter, prev.verse);
       } else {
-        openHistory();
+        openHistory($("#btn-last-visited"));
       }
     };
   }
 
   // Under the Capítulo / Vers. row, left-aligned with the books and chapters dropdowns.
-  $("#btn-verse-pick").onclick = () => openVersePicker($("#btn-verse-pick").closest(".nav-row") || $("#btn-verse-pick"));
+  $("#btn-verse-pick").onclick = () =>
+    openVersePicker($("#btn-verse-pick").closest(".nav-row") || $("#btn-verse-pick"), $("#btn-verse-pick"));
 
   // Book / chapter pills (#panel-books): a dropdown under the control that opened it
   if ($("#btn-book-pick")) {
@@ -4534,7 +5061,7 @@ function bindEvents() {
   if ($("#btn-dev-prev")) $("#btn-dev-prev").onclick = () => stepDevotionalDay(-1);
   if ($("#btn-dev-next")) $("#btn-dev-next").onclick = () => stepDevotionalDay(1);
   if ($("#btn-dev-today")) $("#btn-dev-today").onclick = () => setDevotionalDate(todayMonthDay());
-  $("#btn-history").onclick = () => openHistory();
+  $("#btn-history").onclick = () => openHistory($("#btn-history"));
   $("#btn-settings").onclick = () => openPanel("#panel-settings");
   const btnCross = $("#btn-crossrefs");
   if (btnCross) {
@@ -4553,9 +5080,12 @@ function bindEvents() {
   if (btnTheme) {
     btnTheme.onclick = () => {
       renderThemeGrid();
-      openPanel("#panel-theme");
+      syncAppearance();
+      openPanel("#panel-theme", { anchor: btnTheme });
     };
   }
+  bindAppearance();
+  bindBook();
 
   // Window drag fallback (titlebar). Needs core:window:allow-start-dragging.
   // data-tauri-drag-region is primary; this helps if the attribute is ignored.
@@ -4592,12 +5122,11 @@ function bindEvents() {
   };
   $$(".mode-btn").forEach((btn) => {
     btn.onclick = async () => {
-      $$(".mode-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      $(".mode-toggle")?.setAttribute("data-mode", btn.dataset.mode);
       state.mode = btn.dataset.mode;
+      syncModeToggle();
       $("#parallel-controls").classList.toggle("hidden", state.mode !== "paralela");
       persistParallel();
+      syncReaderPage();
       await reloadChapter();
     };
   });
@@ -4644,7 +5173,11 @@ function bindEvents() {
     persistNotes();
   };
 
-  $("#btn-clear-word").onclick = () => clearWordSelection();
+  $("#btn-clear-word").onclick = () => {
+    const focused = document.activeElement === $("#btn-clear-word"); // pressed with the keyboard
+    clearWordSelection();
+    if (focused) $(".ws-tab.active")?.focus(); // the button goes away with the word
+  };
 
   // Strong chips / mini entries (side analysis → promote module to primary)
   document.addEventListener("click", async (e) => {
@@ -4855,7 +5388,7 @@ function bindEvents() {
 
   bible.oncontextmenu = (e) => {
     state.ctxWord = null;
-    const verse = e.target.closest(".verse, .vtitles");
+    const verse = e.target.closest(".verse, .vtitles, tr[data-verse]"); // tr: Paralela's own number
     if (verse?.dataset.verse) {
       const v = Number(verse.dataset.verse);
       if (!state.selectedVerses.has(v)) {
@@ -4903,7 +5436,7 @@ function bindEvents() {
       return;
     }
     if (el.classList.contains("word-like")) {
-      await interconnectWord(el.dataset.lookup || el.textContent, { stay: true, render: false });
+      await interconnectWord(el.dataset.lookup || el.textContent, { stay: true, render: false, label: el.textContent.trim() });
       await loadStudyView();
       return;
     }
@@ -4917,6 +5450,13 @@ function bindEvents() {
     }
     await openLinkPanel(el);
   };
+
+  // The cards of the side pane are buttons too: Enter and Space open them.
+  $("#link-panel-inline").addEventListener("keydown", (e) => {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches || !e.target.matches("article.mini-entry")) return;
+    e.preventDefault();
+    e.target.click();
+  });
 
   // ISS-33: role="button" elements of the study pane answer Enter and Space like a click.
   $("#study-content").addEventListener("keydown", (e) => {
@@ -4998,6 +5538,10 @@ function bindEvents() {
       return;
     }
     if (glassMenuOpen()) return; // arrows belong to the open menu, never a verse/day step
+    if (state.workspace === "biblia") {
+      if (bookOn()) onBookKey(e);
+      return;
+    }
     // ISS-18: verse stepping in Comentario (and day stepping in Devocional). Never while typing,
     // choosing in a select, or with a panel open; ↑/↓ alone keep scrolling long notes.
     if ((state.workspace !== "comentario" && state.workspace !== "devocional") || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -5023,6 +5567,11 @@ async function init() {
   renderThemeGrid();
   renderFontGrid();
   applyReadFont(localStorage.getItem(LS.readFont) || "system");
+  state.readView = localStorage.getItem(LS.readView) === "book" ? "book" : "scroll";
+  const look = localStorage.getItem(LS.bookLook);
+  if (BOOK_LOOKS.some((l) => l.id === look)) state.bookLook = look;
+  renderLookGrid();
+  applyReadSize(localStorage.getItem(LS.readSize), { save: false });
 
   const nav = loadLS(LS.nav, null);
   if (nav) {
@@ -5059,8 +5608,7 @@ async function init() {
   $("#flt-verse").checked = !!state.filters.verse;
   $("#flt-chapter").checked = !!state.filters.chapter;
   $("#flt-book").checked = !!state.filters.book;
-  $$(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
-  $(".mode-toggle")?.setAttribute("data-mode", state.mode);
+  syncModeToggle();
   $("#parallel-controls").classList.toggle("hidden", state.mode !== "paralela");
 
   bindEvents();

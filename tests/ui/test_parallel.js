@@ -62,6 +62,88 @@ scenario("Same word, second column occurrence: counted per cell, not across the 
   eq(rw.args.occurrence, 1, "second «mundo» in its own cell");
 });
 
+const cells = (verse) => $id("bible-content").querySelectorAll(`td.verse[data-verse="${verse}"]`);
+const withClass = (verse, cls) => cells(verse).filter((c) => c.classList.contains(cls)).length;
+
+scenario("Marks: a right-click on a row's number acts on that verse, and shows in every Bible", () => {
+  boot({ storage: { nav: NAV, parallel: PAR } });
+  const act = (sel) => clickEl($id("ctx-menu").querySelector(sel));
+  contextMenu($id("bible-content").querySelector('td.vnum[data-verse="18"]'));
+  eq([state.verse, withClass(18, "selected"), withClass(16, "selected")], [18, 3, 0], "that row, not the one chosen before");
+  act('[data-hl="sky"]');
+  eq([withClass(18, "hl-sky"), withClass(16, "hl-sky")], [3, 0], "highlighted in the three");
+  contextMenu(cells(18)[1]);
+  act('[data-act="underline"]');
+  eq(withClass(18, "mark-underline"), 3, "underlined in the three");
+  contextMenu(cells(18)[2]);
+  act('[data-act="clear"]');
+  eq([withClass(18, "hl-sky"), withClass(18, "mark-underline")], [0, 0], "and cleared in the three");
+});
+
+scenario("Marks made in Lectura are there when Paralela opens; the chosen verse is lit in every Bible", () => {
+  boot({ storage: { nav: NAV, parallel: PAR, highlights: { "43:3:17": { color: "gold", underline: true } } } });
+  eq([withClass(17, "hl-gold"), withClass(17, "mark-underline"), withClass(18, "hl-gold")], [3, 3, 0], "verse 17, three Bibles");
+  eq([withClass(16, "selected"), withClass(17, "selected")], [3, 0], "verse 16 is the chosen one");
+});
+
+scenario("Copying in Paralela gives the text of the chapter on screen, also after going to another one", () => {
+  H.overrides.get_bible_chapter = (a) => ({
+    ok: {
+      book: a.book,
+      chapter: a.chapter,
+      module: a.modulePath,
+      abbreviation: "X",
+      title: "X",
+      verses: [1, 2, 3].map((v) => ({ verse: v, html: `Capítulo ${a.chapter}, frase ${v}`, plain: `Capítulo ${a.chapter}, frase ${v}` })),
+    },
+  });
+  boot({ storage: { nav: { ...NAV, verse: 1 }, parallel: PAR } });
+  const copied = (verse) => {
+    contextMenu($id("bible-content").querySelector(`td.vnum[data-verse="${verse}"]`));
+    clickEl($id("ctx-menu").querySelector('[data-act="copy"]'));
+    settle();
+    return H.clipboard;
+  };
+  eq(copied(2), "2 Capítulo 3, frase 2\n— Juan 3:2", "opened in Paralela");
+  goTo(43, 4, 1);
+  settle();
+  eq(copied(3), "3 Capítulo 4, frase 3\n— Juan 4:3", "the new chapter, not the one before");
+});
+
+scenario("Paralela: an English Bible is marked as English, for its hyphens; Spanish needs no mark", () => {
+  const text = {
+    [RVR]: "En el principio era la palabra de los que oyen, y el camino que siguen las gentes",
+    [NVI]: "Los hombres de la ciudad que vieron el camino",
+    [RVRP]: "In the beginning of the way was the word, and the men of that city heard",
+  };
+  H.overrides.get_bible_chapter = (a) => ({
+    ok: { book: 43, chapter: 3, module: a.modulePath, abbreviation: "X", title: "X", verses: [{ verse: 1, html: text[a.modulePath], plain: text[a.modulePath] }] },
+  });
+  boot({ storage: { nav: { ...NAV, verse: 1 }, parallel: PAR } });
+  eq([RVR, NVI, RVRP].map((p) => cell(1, p).getAttribute("lang")), [null, null, "en"], "by its commonest words");
+  eq([readsEnglish([]), readsEnglish(undefined), readsEnglish([{ plain: "λόγος ἦν πρὸς τὸν θεόν" }])], [false, false, false], "nothing to go by: Spanish, like the page");
+});
+
+scenario("Paralela tells the page how many Bibles share its width, and the page's styles never let one be cut", () => {
+  boot({ storage: { nav: NAV, parallel: PAR } });
+  const bibles = (more) => {
+    Object.assign(state, more);
+    reloadChapter();
+    settle();
+    const t = $id("bible-content").querySelector(".parallel-table");
+    return [t.getAttribute("data-bibles"), t.querySelectorAll("thead th").length - 1];
+  };
+  eq(bibles({}), ["3", 3], "three");
+  eq(bibles({ parallel2: "" }), ["2", 2], "two");
+  eq(bibles({ parallel1: RVR, parallel2: RVR }), ["1", 1], "the same one three times is one");
+  const css = readFile(`${UI_DIR}/styles.v7.css`).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+  const rule = (sel) => (css.split(`} ${sel} {`)[1] || "").split("}")[0];
+  includes(rule(".parallel-table"), "table-layout: fixed;", "the Bibles share the width");
+  includes(rule(".parallel-table td"), "overflow-wrap: break-word;", "a word longer than its column goes on below");
+  includes(rule(".parallel-table td.vnum"), "white-space: nowrap;", "a verse number stays on one line");
+  for (const n of [1, 2]) includes(rule(`.parallel-table[data-bibles="${n}"]`), `--bibles: ${n};`, `${n} known to the styles`);
+});
+
 scenario("Keep working: the verse-number cell still selects the verse; missing cells stay inert", () => {
   boot({ storage: { nav: NAV, parallel: PAR } });
   const num = $id("bible-content").querySelector('td.vnum[data-verse="18"]');
